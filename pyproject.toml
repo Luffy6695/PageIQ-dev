@@ -1,0 +1,89 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pageiq"
+version = "0.1.0"
+description = "Page-level document classification and tagging for the NYC Fire Pension Fund document migration."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+authors = [{ name = "DWP Global Corp / CloudFulcrum" }]
+dependencies = [
+    "pypdf>=4.0",          # PDF split / read (Ingest)
+    "pdfplumber>=0.11",    # text + layout extraction (Extract)
+    "pytesseract>=0.3.10", # OCR for scanned pages (Extract)
+    "Pillow>=10.0",        # image handling for OCR
+    "PyYAML>=6.0",         # config: taxonomy + settings
+    "pydantic>=2.0",       # config: taxonomy schema validation
+    "fastapi>=0.110",      # backend API (review queue + pipeline)
+    "uvicorn[standard]>=0.29", # ASGI server for the API
+    "python-multipart>=0.0.9", # multipart UploadFile (/api/ingest/upload)
+    "pypdfium2>=4.0",      # PDF page -> PNG thumbnails (/api/ingest preview)
+    "argon2-cffi>=23.1",   # Argon2id password hashing (Epic M auth)
+    "itsdangerous>=2.0",   # signs the session cookie (Starlette SessionMiddleware)
+    # /metrics Prometheus text exposition (S-1). Pure Python with no transitive
+    # deps and no network use, so it does not weaken the G-2 offline guarantee.
+    "prometheus_client>=0.20",
+    # Database layer (PostgreSQL migration). Engine chosen by DATABASE_URL: SQLite
+    # (stdlib) is the dev/test default; Postgres is prod-only (psycopg driver).
+    "SQLAlchemy>=2.0",     # engine-agnostic ORM + Core
+    "alembic>=1.13",       # versioned schema migrations
+    "psycopg[binary]>=3.1",# PostgreSQL driver (binary wheel — no compiler needed)
+    # Loads a local .env (DATABASE_URL etc.) in backend/db.py. Optional at runtime —
+    # the loader no-ops when it is absent, since production sets real env vars.
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff==0.15.20"]  # pin ruff exactly — see requirements-dev.txt
+# Deep-vision classifier (CLASSIFIER_IMPL=vision). OPTIONAL and heavy: the vision
+# path runs on a deterministic offline mock backend without these, so the default
+# install, CI, and the --network=none container test all pass torch-free. Install
+# this extra AND provision a LOCAL model snapshot (settings.vision.weights_path) to
+# enable real ViT/DiT inference — runtime model downloads are forbidden (G-2).
+vision = [
+    "torch>=2.2",         # inference engine (CPU or CUDA)
+    "transformers>=4.40", # DiT/ViT model + image processor (AutoModel/AutoImageProcessor)
+    "numpy>=1.24",        # tensor <-> vector helpers
+]
+# Handwriting OCR (F-7, settings.extract.handwriting_ocr_engine=trocr). OPTIONAL and
+# heavy: without it, handwritten pages use the Tesseract multi-PSM boost (default
+# install, CI, and the --network=none container test are unaffected). Install this
+# extra AND provision a LOCAL TrOCR snapshot (settings.extract.trocr_weights_path) to
+# read cursive that Tesseract cannot — runtime model downloads are forbidden (G-2).
+handwriting = [
+    "torch>=2.2",         # TrOCR inference engine (CPU or CUDA)
+    "transformers>=4.40", # TrOCRProcessor + VisionEncoderDecoderModel
+]
+# ML/LLM classifier (R-1, CLASSIFIER_IMPL=ml with ml.backend=local). OPTIONAL and
+# heavy: the ML path runs on a deterministic offline mock backend without these, so
+# the default install, CI, and the --network=none container test all pass torch-free.
+# The `endpoint` backend needs NOTHING from this extra — it calls an approved private
+# endpoint over stdlib urllib. Install this extra AND provision a LOCAL model snapshot
+# (settings.ml.weights_path) for on-box inference; runtime downloads are forbidden (G-2).
+ml = [
+    "torch>=2.2",         # inference engine (CPU or CUDA)
+    "transformers>=4.40", # AutoTokenizer + AutoModelForSequenceClassification
+]
+
+[project.scripts]
+# Canonical, client-facing command names (brand: DocSort).
+docsort = "backend.cli:main"
+docsort-api = "backend.api.__main__:main"
+docsort-batch = "backend.batch.runner:main"
+# Backward-compatible aliases (pre-rename name; kept so existing Docker images,
+# scripts, and muscle memory keep working). Prefer the docsort* names.
+pageiq = "backend.cli:main"
+pageiq-api = "backend.api.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["backend*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

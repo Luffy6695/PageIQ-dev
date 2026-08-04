@@ -1,0 +1,2617 @@
+/* ============================================================================
+   DocSort — premium enterprise theme (CloudFulcrum)
+   Navy-blue palette only. Doc = white, Sort = blue, everywhere.
+   ========================================================================== */
+:root {
+  /* Theme colors */
+  --primary: #1248d6;
+  --primary-dark: #061a40;
+  --primary-light: #2f80ff;
+  --accent: #6fb7ff;
+  --surface: #ffffff;
+  --background: #f7faff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #dce7f9;
+
+  /* Deep header gradient (uses the DocSort navy family) */
+  --header-grad: linear-gradient(120deg, #061a40 0%, #0b2c6f 55%, #1248d6 130%);
+
+  /* Sticky-chrome heights (top bar + section nav) — drive anchor scroll offsets. */
+  --topbar-h: 84px;
+  --nav-h: 52px;
+
+  /* Radii */
+  --radius-card: 18px;
+  --radius-btn: 14px;
+  --radius-pill: 999px;
+
+  /* Soft, non-harsh elevation */
+  --shadow-sm: 0 1px 2px rgba(6, 26, 64, 0.05), 0 4px 12px rgba(6, 26, 64, 0.05);
+  --shadow-md: 0 6px 20px rgba(6, 26, 64, 0.08), 0 2px 6px rgba(6, 26, 64, 0.05);
+  --shadow-lg: 0 18px 48px rgba(6, 26, 64, 0.12);
+  --glow: 0 0 0 4px rgba(47, 128, 255, 0.18), 0 18px 48px rgba(18, 72, 214, 0.18);
+
+  --ease: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Smooth in-page jumps from the section nav. */
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  /* Elegant, very subtle enterprise background: soft blue mesh + faint waves. */
+  background-color: var(--background);
+  background-image:
+    radial-gradient(48rem 30rem at 12% -8%, rgba(47, 128, 255, 0.1), transparent 60%),
+    radial-gradient(40rem 26rem at 105% 8%, rgba(111, 183, 255, 0.14), transparent 62%),
+    radial-gradient(46rem 30rem at 50% 118%, rgba(18, 72, 214, 0.07), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* ---- Brand wordmark (Doc = white, Sort = blue) ------------------------- */
+.brand {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.brand-prefix {
+  color: var(--primary-dark);
+}
+.brand-doc {
+  color: #ffffff;
+}
+.brand-sort {
+  color: var(--primary-light);
+}
+/* On the light hero, "Doc" needs a readable dark-navy fill (white on white
+   would vanish); "Sort" stays vivid blue. */
+.brand--on-light .brand-doc {
+  color: var(--primary-dark);
+}
+.brand--on-light .brand-sort {
+  color: var(--primary);
+}
+/* On the dark header, "Doc" is pure white and "Sort" is the light accent blue. */
+.brand--on-dark .brand-doc {
+  color: #ffffff;
+}
+.brand--on-dark .brand-sort {
+  color: var(--accent);
+}
+
+/* ---- Fixed top bar ----------------------------------------------------- */
+.page {
+  min-height: 100vh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1rem;
+  height: var(--topbar-h);
+  padding: 0 2rem;
+  /* Refined enterprise banner. The gradient walks from the DocSort navy on the
+     left to a deep indigo (#160C39) on the right. A soft top highlight + faint
+     dot mesh add depth without weight; the transparent DWP Global mark on the
+     right reads cleanly on the dark surface. */
+  background-color: #0b2c6f;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 40%),
+    radial-gradient(150% 130% at 4% -30%, rgba(47, 128, 255, 0.35), transparent 52%),
+    radial-gradient(1.5px 1.5px at 58% 35%, rgba(111, 183, 255, 0.45), transparent 100%),
+    radial-gradient(1.5px 1.5px at 70% 68%, rgba(111, 183, 255, 0.35), transparent 100%),
+    radial-gradient(1.5px 1.5px at 80% 30%, rgba(47, 128, 255, 0.4), transparent 100%),
+    linear-gradient(90deg, #0a2a68 0%, #0b2c6f 34%, #10245f 66%, #160c39 100%);
+  border-bottom: 1px solid rgba(111, 183, 255, 0.18);
+  box-shadow: 0 8px 28px rgba(6, 20, 55, 0.28);
+}
+
+.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* ---- Sticky in-page section nav ---------------------------------------- */
+.section-nav {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 40;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(6, 26, 64, 0.05);
+}
+.section-nav-list {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  list-style: none;
+  display: flex;
+  /* Links sit exactly in the middle of the page, not flush-left. */
+  justify-content: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+}
+.section-nav-link {
+  display: inline-block;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--primary-dark);
+  transition: background var(--ease), color var(--ease);
+}
+.section-nav-link:hover {
+  background: rgba(18, 72, 214, 0.08);
+  color: var(--primary);
+}
+.section-nav-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+/* Current section: a soft shaded pill so the reader always knows where they are. */
+.section-nav-link.is-active {
+  background: rgba(18, 72, 214, 0.12);
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px rgba(18, 72, 214, 0.22);
+}
+.section-nav-link.is-active:hover {
+  background: rgba(18, 72, 214, 0.16);
+}
+.section-nav-link.is-disabled {
+  color: var(--muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.section-nav-link.is-disabled:hover {
+  background: none;
+  color: var(--muted);
+}
+
+/* ---- Full DocSort banner logo (icon + wordmark + tagline) -------------- */
+.docsort-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+}
+/* Light "chip" behind the icon: the DocSort folder mark is dark navy, so on the
+   dark bar it needs a bright backing to read crisply — the standard way to keep
+   a dark logo legible on a dark enterprise header. */
+.docsort-mark-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 16px;
+  background: linear-gradient(155deg, #ffffff 0%, #eaf2ff 100%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+.docsort-mark {
+  height: 48px;
+  width: auto;
+  display: block;
+}
+.docsort-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.docsort-wordmark {
+  font-size: 2rem;
+  line-height: 1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.docsort-tagline {
+  margin-top: 0.4rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ---- "Developed by DWP Global Corp" credit (right of the banner) ------- */
+.topbar-dev {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-shrink: 0;
+}
+
+.topbar-dev-logo {
+  height: 68px;
+  width: 68px;
+  display: block;
+  object-fit: contain;
+  /* Soft white halo so the teal mark stays crisp on the dark banner. */
+  filter: drop-shadow(0 1px 6px rgba(255, 255, 255, 0.22));
+}
+
+.topbar-dev-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.topbar-dev-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(203, 224, 255, 0.72);
+}
+
+.topbar-dev-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+}
+
+/* ---- Signed-in identity + sign out (Epic M, T3) ------------------------ */
+.topbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+.topbar-user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+  text-align: right;
+}
+.topbar-user-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+.topbar-user-role {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(203, 224, 255, 0.75);
+}
+/* Outlined control that reads on the dark banner. */
+.topbar-signout {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(203, 224, 255, 0.4);
+  color: #ffffff;
+}
+.topbar-signout:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* ---- Auth gate loading placeholder ------------------------------------- */
+.app-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- Login screen (Epic M, T3) ----------------------------------------- */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+}
+.login-card {
+  width: 100%;
+  max-width: 26rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: var(--shadow-lg);
+}
+.login-brand {
+  font-size: 1.6rem;
+  text-align: center;
+}
+.login-sub {
+  margin: -0.4rem 0 0.4rem;
+  text-align: center;
+  color: var(--muted);
+}
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.login-field-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.login-field input {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+.login-field input:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(47, 128, 255, 0.25);
+}
+.login-submit {
+  justify-content: center;
+  margin-top: 0.25rem;
+}
+.login-error {
+  margin: 0;
+}
+
+/* ---- Layout ------------------------------------------------------------ */
+/* Wide enough that the seven-column pipeline results table fits without a
+   horizontal scrollbar; every panel shares this width so the page stays
+   uniformly centred and aligned — only the overall column got roomier. */
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 3rem;
+}
+
+/* Sections the nav jumps to must clear the two sticky bars. */
+.hero,
+.panel {
+  scroll-margin-top: calc(var(--topbar-h) + var(--nav-h) + 1rem);
+}
+
+/* ---- Hero -------------------------------------------------------------- */
+.hero {
+  text-align: center;
+  padding: 0.5rem 0 1.5rem;
+}
+.hero-title {
+  margin: 0 0 0.9rem;
+  font-size: clamp(2rem, 4.5vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.hero-pill {
+  display: inline-block;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-pill);
+  background: rgba(18, 72, 214, 0.08);
+  border: 1px solid var(--border);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  box-shadow: var(--shadow-sm);
+}
+.hero-sub {
+  max-width: 42rem;
+  margin: 1rem auto 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+/* ---- Workflow (3 steps) ------------------------------------------------ */
+.workflow {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 0 1.75rem;
+  flex-wrap: wrap;
+}
+.workflow-step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.step-card {
+  width: 220px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 1.15rem 1.25rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--ease), box-shadow var(--ease);
+}
+.step-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+.step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-card);
+  background: rgba(47, 128, 255, 0.1);
+  color: var(--primary);
+  font-size: 1.35rem;
+  margin-bottom: 0.6rem;
+}
+.step-index {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-light);
+}
+.step-title {
+  margin: 0.25rem 0 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.step-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.workflow-arrow {
+  color: var(--accent);
+  font-size: 1.5rem;
+}
+
+/* ---- Buttons ----------------------------------------------------------- */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--ease), border-color var(--ease), transform var(--ease),
+    box-shadow var(--ease);
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(47, 128, 255, 0.35);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-outline {
+  background: var(--surface);
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+}
+.btn-outline:hover:not(:disabled) {
+  background: rgba(18, 72, 214, 0.06);
+  box-shadow: var(--shadow-sm);
+}
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-light);
+  border-color: var(--primary-light);
+  box-shadow: 0 8px 22px rgba(18, 72, 214, 0.28);
+}
+.btn-lg {
+  padding: 0.75rem 2rem;
+  font-size: 1rem;
+}
+.btn-small {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+}
+.btn-danger {
+  background: var(--surface);
+  border: 1.5px solid #b3261e;
+  color: #b3261e;
+}
+.btn-danger:hover:not(:disabled) {
+  background: #b3261e;
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(179, 38, 30, 0.24);
+}
+
+/* ---- Upload card (focal point) ---------------------------------------- */
+.uploader {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 1.4rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-md);
+}
+.dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+  padding: 1.6rem 2rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg, rgba(247, 250, 255, 0.6), rgba(255, 255, 255, 0.4));
+  transition: border-color var(--ease), box-shadow var(--ease), background var(--ease);
+}
+.dropzone--drag {
+  border-color: var(--primary-light);
+  background: rgba(47, 128, 255, 0.06);
+  box-shadow: var(--glow);
+}
+.dropzone-main {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex: 1 1 320px;
+}
+.dropzone-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  flex: none;
+  border-radius: var(--radius-card);
+  background: rgba(47, 128, 255, 0.1);
+  color: var(--primary);
+  font-size: 2.4rem;
+}
+.dropzone-title {
+  margin: 0 0 0.9rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.dropzone-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+.dropzone-submit {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.filename {
+  color: var(--primary-dark);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.filename-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.filename-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--primary-dark);
+  cursor: pointer;
+  font-size: 0.8rem;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.filename-chip:hover .filename-clear,
+.filename-clear:focus-visible {
+  opacity: 1;
+}
+
+.local-preview {
+  margin-top: 1.5rem;
+}
+.local-preview h3 {
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pdf-embed {
+  width: 100%;
+  height: 480px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--background);
+}
+
+/* ---- Spinner ----------------------------------------------------------- */
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Pipeline progress (page-wise) ------------------------------------- */
+.pipeline-progress {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.pipeline-progress .subtitle {
+  margin: 0;
+}
+.progress-track {
+  height: 8px;
+  width: 100%;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+  transition: width 0.4s var(--ease);
+}
+/* Before the first page completes we don't know the fraction — show motion. */
+.progress-fill-indeterminate {
+  width: 40%;
+  animation: progress-indeterminate 1.2s ease-in-out infinite;
+}
+@keyframes progress-indeterminate {
+  0% {
+    margin-left: -40%;
+  }
+  100% {
+    margin-left: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill-indeterminate {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
+
+/* ---- Animations -------------------------------------------------------- */
+.fade-in {
+  animation: fadeUp 0.55s var(--ease) both;
+}
+.workflow.fade-in {
+  animation-delay: 0.08s;
+}
+.uploader.fade-in {
+  animation-delay: 0.14s;
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .spinner {
+    animation: none;
+  }
+  .btn,
+  .step-card {
+    transition: none;
+  }
+}
+
+/* ---- Notices ----------------------------------------------------------- */
+.notice {
+  background: rgba(18, 72, 214, 0.05);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 0.85rem 1.1rem;
+  color: var(--text);
+}
+.notice-ok {
+  background: rgba(47, 128, 255, 0.08);
+  border-color: var(--accent);
+}
+
+/* ============================================================================
+   Results & per-page review (existing flow) — retuned to the navy palette.
+   ========================================================================== */
+.queue {
+  list-style: none;
+  padding: 0;
+}
+.queue-item {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.6rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  margin-bottom: 0.5rem;
+}
+.type {
+  font-weight: 600;
+}
+.family {
+  color: var(--muted);
+}
+.confidence {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shared top-level card: the document tile, pipeline results, run outputs and
+   page previews each sit in their own box, every one stamped with the source
+   document's name (.doc-context) so nothing can be read against the wrong file. */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 2rem;
+}
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.panel-title h2 {
+  margin: 0;
+}
+.doc-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: rgba(18, 72, 214, 0.08);
+  border: 1px solid var(--border);
+  color: var(--primary-dark);
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.subtitle {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.previews-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.previews-header h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.previews-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.page-grid {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+.page-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  scroll-margin-top: 5rem;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.page-card-active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(18, 72, 214, 0.25);
+}
+.page-link {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--primary);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.page-link:hover {
+  color: var(--primary-dark);
+}
+.page-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.page-head {
+  font-weight: 600;
+}
+.thumb {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+}
+.excerpt {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #444;
+  max-height: 5.5rem;
+  overflow: auto;
+}
+
+.results-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.results-header h2 {
+  margin: 0;
+}
+.muted {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.summary-chips {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0 1rem;
+}
+.chip {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--background);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.chip-ok {
+  background: rgba(47, 128, 255, 0.1);
+  border-color: var(--accent);
+  color: var(--primary-dark);
+}
+.chip-review {
+  background: rgba(18, 72, 214, 0.06);
+  border-color: var(--border);
+  color: var(--primary);
+}
+.chip-doc {
+  background: rgba(18, 72, 214, 0.08);
+  border-color: var(--border);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.results-table-wrap {
+  overflow-x: auto;
+}
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.results-table th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+.results-table td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid #eef2fb;
+  /* Center cell content vertically. Each row is as tall as its tallest cell (the
+     Document-type cell, which carries the "also: …" alternatives), so top-aligning
+     left shorter cells — the Review controls, Status, Confidence — pinned up top
+     with a large empty gap beneath. Centering balances that space instead. */
+  vertical-align: middle;
+}
+/* Even out the columns so the table reads as a uniform grid rather than a few
+   wide cells crowding narrow ones. */
+.results-table th:nth-child(2) { width: 22%; }
+.results-table th:nth-child(3) { width: 12%; }
+.results-table th:nth-child(6) { width: 15rem; }
+/* "Doc N · page x/y" stays on one line — wrapping it mid-cell reads as a
+   glitch after a row updates (narrow screens / other devices). */
+.results-table .doc-cell {
+  white-space: nowrap;
+}
+.results-table .num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.alts {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 0.15rem;
+}
+.part-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--background);
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  vertical-align: middle;
+}
+.results-table tr.row-grouped td {
+  background: #f5f8fe;
+}
+.results-table tr.row-grouped td:first-child {
+  border-left: 3px solid var(--border);
+}
+.results-table tr.row-group-first td {
+  border-top: 1px solid var(--border);
+}
+.results-table tr.row-group-last td {
+  border-bottom: 1px solid var(--border);
+}
+
+.conf-bar {
+  width: 90px;
+  height: 8px;
+  border-radius: 4px;
+  background: #e7eefb;
+  overflow: hidden;
+  margin-bottom: 0.25rem;
+}
+.conf-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 4px;
+}
+.conf-num {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-ok {
+  background: rgba(47, 128, 255, 0.12);
+  color: var(--primary-dark);
+  border: 1px solid var(--accent);
+}
+.badge-review {
+  background: rgba(18, 72, 214, 0.08);
+  color: var(--primary);
+  border: 1px solid var(--border);
+}
+.page-preview-row td {
+  background: #f7faff;
+  padding: 0.75rem 0.6rem;
+}
+.page-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.page-preview-head {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+.page-preview-img {
+  max-width: 720px;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.page-preview-error {
+  max-width: 720px;
+  margin: 0;
+}
+.reason {
+  font-size: 0.78rem;
+  color: var(--primary);
+  margin-top: 0.2rem;
+}
+.reason-exc {
+  color: #b3261e;
+}
+.reason-by {
+  color: var(--primary-dark);
+}
+.badge-reviewed {
+  background: rgba(47, 128, 255, 0.1);
+  color: var(--primary-dark);
+  border: 1px solid var(--accent);
+}
+.badge-rejected {
+  background: rgba(179, 38, 30, 0.1);
+  color: #b3261e;
+  border: 1px solid rgba(179, 38, 30, 0.4);
+}
+/* A skipped page (H-1 AC4) is deferred, not decided — a muted, neutral badge so
+   it reads as "come back to this" rather than a completed disposition. */
+.badge-skipped {
+  background: var(--background);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* One-click alternative pick (H-1 AC3): the ranked alternatives render as small
+   link-like buttons that stage a correction. Styled to sit inline in the .alts
+   line without looking like a primary button. */
+.alt-pick {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+.alt-pick:hover:not(:disabled) {
+  color: var(--primary-dark);
+  text-decoration-style: solid;
+}
+.alt-pick:disabled {
+  color: var(--muted);
+  cursor: default;
+  text-decoration: none;
+}
+
+/* Skip button (H-1 AC4): a quiet neutral action between Apply and Reject. */
+.btn-skip {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+}
+.btn-skip:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--muted);
+}
+.review-skipped {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The row the keyboard shortcuts (Enter/Y/S) will act on — a subtle left rail so
+   the reviewer can see which page is "current" without it shouting. */
+.results-table tr.row-current td:first-child {
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.results-table tr.row-skipped td {
+  opacity: 0.7;
+}
+
+/* ============================================================================
+   H-1 Review Workbench — enterprise split-panel, page-at-a-time review console
+   ========================================================================== */
+kbd {
+  display: inline-block;
+  min-width: 1.1rem;
+  padding: 0.08rem 0.4rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffffff, #eef4ff);
+  box-shadow: 0 1px 0 rgba(6, 26, 64, 0.06);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: "SFMono-Regular", ui-monospace, "Cascadia Code", Menlo, monospace;
+  color: var(--primary-dark);
+  text-align: center;
+}
+
+/* ---- Toolbar header ---------------------------------------------------- */
+.workbench-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.workbench-toolbar-lead {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+.workbench-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 13px;
+  background: var(--header-grad);
+  color: #fff;
+  font-size: 1.35rem;
+  box-shadow: var(--shadow-md), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.workbench-toolbar-lead h2 {
+  margin: 0;
+  font-size: 1.28rem;
+  letter-spacing: -0.01em;
+}
+.workbench-tagline {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.workbench-toolbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.workbench-queue-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: rgba(18, 72, 214, 0.1);
+  color: var(--primary);
+  border: 1px solid rgba(18, 72, 214, 0.18);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.workbench-queue-pill.is-clear {
+  background: rgba(22, 163, 74, 0.1);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.25);
+}
+.workbench-actor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ---- Progress ---------------------------------------------------------- */
+.workbench-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 0 0 1.4rem;
+}
+.workbench-progress-bar {
+  flex: 1;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: #e7eefb;
+  box-shadow: inset 0 1px 2px rgba(6, 26, 64, 0.08);
+  overflow: hidden;
+}
+.workbench-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  border-radius: var(--radius-pill);
+  transition: width 0.35s var(--ease);
+}
+.workbench-progress .muted {
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- Split layout ------------------------------------------------------ */
+.workbench-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .workbench-split {
+    grid-template-columns: 1fr; /* stack on narrow screens */
+  }
+}
+
+/* ---- Source-image panel ------------------------------------------------ */
+.workbench-image {
+  background: linear-gradient(180deg, #fbfdff, #f1f6ff);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 0.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.workbench-image-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.15rem 0.35rem 0.6rem;
+  font-size: 0.82rem;
+}
+/* Prev/Next document pager — a footer under the decision panel. Prev on the left,
+   position centred, Next on the right, so it reads as document-level navigation
+   distinct from the per-page decision buttons above it. */
+.workbench-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  /* The panel's ::after spacer (order 0) pools the leftover height; ordering the
+     pager after it pins the pager to the very bottom of the fixed-height panel
+     without fighting the spacer for slack, so it never gets pushed up or clipped. */
+  order: 1;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+.workbench-pager-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  /* Equal-width buttons flanking the centred position, so the footer reads as a
+     balanced pair rather than two differently-sized chips. */
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+.workbench-pager-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.workbench-pager-pos {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.8rem;
+  min-width: 3rem;
+  text-align: center;
+}
+.workbench-page-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.workbench-page-title:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* Frame reserves space and centres the loading skeleton over the image slot so
+   there is no layout shift (CLS) between the spinner and the rendered page. */
+.workbench-image-frame {
+  position: relative;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, #eef4ff 25%, transparent 25%) -10px 0 / 20px 20px,
+    #f7faff;
+}
+.workbench-image-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.workbench-image-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 72vh;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transition: opacity 0.25s var(--ease);
+}
+.workbench-image-img[data-ready='true'] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .workbench-image-img,
+  .workbench-progress-fill {
+    transition: none;
+  }
+}
+
+/* ---- Prediction card --------------------------------------------------- */
+/* The right panel is a CONSTANT-SIZE box in the side-by-side view: its height no
+   longer tracks the page image or the (0–5) alternatives count, so Apply / Skip /
+   Reject always sit in the same screen position page-to-page (reviewer muscle
+   memory; no layout jump). The prediction card (top) and decision card (bottom)
+   are pinned at full size; the Alternatives list is the only flexible region and
+   scrolls internally when a page has many. On the stacked (narrow) layout the
+   fixed height is dropped so content flows naturally. */
+.workbench-panel {
+  display: flex;
+  flex-direction: column;
+  /* Tighter than 1rem so the Correct-to box sits close under the alternatives. */
+  gap: 0.7rem;
+  /* One constant height sized to a typical page. overflow:hidden keeps children
+     from stretching the box; the alts region (below) owns the scroll. */
+  height: 640px;
+  overflow: hidden;
+}
+/* Pinned regions never shrink or scroll — always fully visible, same position. */
+.workbench-panel > .prediction-card,
+.workbench-panel > .decision-card {
+  flex: 0 0 auto;
+}
+/* The alternatives sit at their NATURAL height directly under the prediction card
+   (small gap) — they do NOT stretch to fill the panel, so the "Correct to" box is
+   pulled up close beneath them instead of being pushed to the bottom. flex-grow:0
+   keeps the region from expanding on a short list; flex-shrink:1 + min-height:0 +
+   overflow lets it scroll internally when a page has many alternatives, so the
+   panel still never grows past its fixed height. */
+.workbench-panel > .prediction-alts {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* Leftover height pools AFTER the decision card (at the bottom of the fixed box),
+   keeping the panel a constant height while the prediction / alternatives / Correct-to
+   group stays together at the top. */
+.workbench-panel::after {
+  content: '';
+  flex: 1 1 auto;
+}
+@media (max-width: 900px) {
+  /* Stacked layout: let the panel size to its content — a fixed box only makes
+     sense beside the image. */
+  .workbench-panel {
+    height: auto;
+    overflow: visible;
+  }
+  .workbench-panel > .prediction-alts {
+    overflow-y: visible;
+  }
+  /* No fixed height on the stacked layout, so no leftover space to absorb — drop
+     the bottom spacer. */
+  .workbench-panel::after {
+    display: none;
+  }
+}
+.prediction-card,
+.decision-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 1.15rem 1.2rem;
+  box-shadow: var(--shadow-sm);
+}
+.prediction-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.55rem;
+}
+.prediction-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.prediction-type {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.prediction-family {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* Confidence chip (semantic status) */
+.conf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.conf-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.conf-chip-high {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+.conf-chip-medium {
+  background: rgba(202, 138, 4, 0.14);
+  color: #a16207;
+}
+.conf-chip-low {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+
+.prediction-conf {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.85rem;
+}
+.prediction-conf-track {
+  flex: 1;
+}
+.prediction-conf .conf-bar {
+  width: 100%;
+  margin: 0;
+}
+.conf-fill-high {
+  background: #16a34a;
+}
+.conf-fill-medium {
+  background: #ca8a04;
+}
+.conf-fill-low {
+  background: #dc2626;
+}
+
+/* Metadata strip */
+.prediction-meta {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0.85rem 0 0;
+  border-top: 1px dashed var(--border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.7rem 1rem;
+}
+.prediction-meta li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.meta-key {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.meta-val {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* ---- Alternatives ------------------------------------------------------ */
+.prediction-alts {
+  padding: 0.15rem 0.1rem;
+}
+.prediction-alts-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+.prediction-alts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.prediction-alts li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 9px;
+  background: var(--background);
+  border: 1px solid transparent;
+  transition: border-color var(--ease), background var(--ease);
+}
+.prediction-alts li:hover {
+  background: rgba(18, 72, 214, 0.06);
+  border-color: rgba(18, 72, 214, 0.16);
+}
+
+/* ---- Decision card + actions ------------------------------------------ */
+.decision-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+/* "Correct to" field inside the workbench decision card. The bare browser
+   <select> looked unfinished next to the premium Apply/Skip/Reject buttons, so
+   it gets the same design-system treatment: a proper labelled field, a solid
+   input with the app's border/radius, a custom chevron, and hover/focus states —
+   a visual peer of the buttons below it, not a default control. */
+.decision-card .review-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.decision-card .review-field-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.decision-card .review-field select {
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  width: 100%;
+  /* Room on the right so the value never collides with the chevron. */
+  padding: 0.7rem 2.6rem 0.7rem 0.85rem;
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  /* Native arrow suppressed and replaced by an inline navy chevron. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%231248d6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.75 6 6.25 11 1.75'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  background-size: 0.75rem;
+  text-overflow: ellipsis;
+  transition:
+    border-color 0.15s var(--ease, ease),
+    box-shadow 0.15s var(--ease, ease);
+}
+.decision-card .review-field select:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+.decision-card .review-field select:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(18, 72, 214, 0.2);
+}
+.decision-card .review-field select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ---- Taxonomy picker (AC5 searchable combobox) ------------------------- */
+/* Shared by the workbench decision card and the results-table Review cell. The
+   control mimics the styled select (border/radius/chevron/focus ring) but the
+   input is a type-ahead filter and the options render in a floating listbox. */
+.taxo-picker {
+  position: relative;
+  width: 100%;
+}
+.taxo-picker-control {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.15s var(--ease, ease),
+    box-shadow 0.15s var(--ease, ease);
+}
+.taxo-picker-control:hover:not([data-disabled='true']) {
+  border-color: var(--primary);
+}
+.taxo-picker-control:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(18, 72, 214, 0.2);
+}
+.taxo-picker-control[data-disabled='true'] {
+  opacity: 0.6;
+  box-shadow: none;
+}
+.taxo-picker-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0.7rem 0.2rem 0.7rem 0.85rem;
+  text-overflow: ellipsis;
+}
+.taxo-picker-input::placeholder {
+  color: var(--text);
+  opacity: 0.55;
+  font-weight: 600;
+}
+.taxo-picker-input:disabled {
+  cursor: not-allowed;
+}
+.taxo-picker-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  align-self: stretch;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.taxo-picker-toggle:disabled {
+  cursor: not-allowed;
+}
+.taxo-picker-control[data-open='true'] .taxo-picker-toggle {
+  transform: rotate(180deg);
+}
+/* Floating listbox. Positioned under the control; scrolls when the (filtered)
+   list is long so a large taxonomy never blows out the layout. */
+.taxo-picker-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  max-height: 15rem;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg, 0 12px 32px rgba(15, 23, 42, 0.16));
+}
+.taxo-picker-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.taxo-picker-option.is-active {
+  background: rgba(18, 72, 214, 0.1);
+}
+.taxo-picker-option.is-selected .taxo-picker-option-name {
+  color: var(--primary);
+}
+.taxo-picker-option.is-selected::after {
+  content: '✓';
+  position: absolute;
+  right: 0.9rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+.taxo-picker-option {
+  position: relative;
+}
+.taxo-picker-option-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.taxo-picker-option-family {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.taxo-picker-empty {
+  padding: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.workbench-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+.workbench-buttons .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.workbench-buttons .btn-primary {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+.decision-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+/* Read-only view for a page the reviewer navigated to that is already decided —
+   explains the disposition and offers only an undo (Reset), no decision controls. */
+.decision-decided {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-btn);
+  background: var(--background);
+  border: 1px solid var(--border);
+}
+.decision-decided-msg {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.decision-decided-icon {
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+  color: var(--primary-light);
+}
+.decision-decided-msg strong {
+  color: var(--text);
+  text-transform: capitalize;
+}
+
+/* Reject confirmation (destructive-action guard) — a contained, clearly-warning
+   panel so a refusal is always a deliberate second step. */
+.reject-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: rgba(179, 38, 30, 0.06);
+  border: 1px solid rgba(179, 38, 30, 0.28);
+}
+.reject-confirm-msg {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #b3261e;
+}
+
+/* ---- Empty (all reviewed) state --------------------------------------- */
+.workbench-empty {
+  padding: 3rem 1.25rem;
+  text-align: center;
+  background:
+    radial-gradient(30rem 12rem at 50% -20%, rgba(47, 128, 255, 0.08), transparent 70%),
+    var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+.workbench-empty-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text);
+}
+.workbench-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(22, 163, 74, 0.12);
+  color: #16a34a;
+  font-size: 2rem;
+  line-height: 1;
+}
+/* The end-of-session "review skipped" prompt reads as a call to action, not a
+   completion — a primary-blue accent + a loop icon instead of the green check. */
+.workbench-empty-skipped {
+  background:
+    radial-gradient(30rem 12rem at 50% -20%, rgba(18, 72, 214, 0.1), transparent 70%),
+    var(--surface);
+  border-color: rgba(18, 72, 214, 0.22);
+}
+.workbench-empty-icon.is-skipped {
+  background: rgba(18, 72, 214, 0.12);
+  color: var(--primary);
+}
+.workbench-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+/* Screen-reader-only: present to assistive tech, visually hidden. Standard clip
+   pattern — used by the workbench live region (announcements) and any label that
+   should be spoken but not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* Undo control on a reviewed/rejected row — a quiet secondary action sitting
+   under the status badge, so it reads as recovery rather than a primary path. */
+.reset-review {
+  margin-top: 0.5rem;
+  padding: 0.28rem 0.6rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.reset-review:hover:not(:disabled) {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: rgba(18, 72, 214, 0.06);
+}
+.reviewer-id {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.reviewer-id input {
+  font: inherit;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 10rem;
+}
+/* Wraps the (optional) review controls and the always-present Page Preview
+   toggle so they stack with even spacing regardless of review status. */
+.review-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* Tightened (was 0.6rem): the Review cell is the tallest in a needs_review row,
+     so its internal spacing sets the row height. Trimming it shortens the row and
+     shrinks the vertical space that centering leaves under the Document-type
+     cell's "also: …" alternatives. */
+  gap: 0.4rem;
+  max-width: 12rem;
+}
+.preview-toggle {
+  white-space: nowrap;
+}
+/* Shade the toggle while its preview is open, so the row's expanded state reads
+   at a glance. */
+.preview-toggle[aria-expanded='true'] {
+  background: rgba(18, 72, 214, 0.08);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.review-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  /* Was 0.75rem — tightened with .review-cell to shorten the tallest cell in the
+     row and reduce the whitespace under the alternatives. */
+  gap: 0.5rem;
+  width: 100%;
+}
+.review-field {
+  display: flex;
+  flex-direction: column;
+  /* 8px between the label and the input (req. 6). */
+  gap: 0.5rem;
+}
+.review-field-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.review-actions select {
+  font: inherit;
+  font-size: 0.85rem;
+  /* Extra right padding + a custom chevron so the value text never collides
+     with the arrow. Native arrow is suppressed and replaced by an inline SVG. */
+  padding: 0.4rem 2.1rem 0.4rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 100%;
+  color: var(--text);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: var(--surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.75 6 6.25 11 1.75'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 0.7rem;
+  text-overflow: ellipsis;
+}
+.review-actions select:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(47, 128, 255, 0.25);
+}
+.review-buttons {
+  display: flex;
+  align-items: center;
+  /* 12–16px gap between Apply and Reject (req. 4). */
+  gap: 0.75rem;
+}
+/* Apply (left) and Reject (right) share the input width, equal height,
+   consistent width (req. 4/5). */
+.review-buttons .btn {
+  flex: 1 1 0;
+  justify-content: center;
+}
+.signals .chip {
+  margin: 0 0.25rem 0.25rem 0;
+}
+.artifact-grid {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: grid;
+  /* Fixed 3-up so six tiles sit as two even rows of three, not 4 + 2. */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 860px) {
+  .artifact-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .artifact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.artifact-tile {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--background);
+  padding: 1.1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+}
+.artifact-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(18, 72, 214, 0.08);
+  color: var(--primary);
+  font-size: 1.25rem;
+}
+.artifact-name {
+  font-weight: 600;
+}
+.artifact-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+/* Format buttons sit on a shared baseline so the tiles stay symmetrical. */
+.artifact-formats {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+.artifact-formats .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Responsive -------------------------------------------------------- */
+@media (max-width: 640px) {
+  :root {
+    /* Shorter chrome on mobile — keeps the section nav parked under the bar
+       and anchor offsets correct. */
+    --topbar-h: 64px;
+    --nav-h: 48px;
+  }
+  .topbar {
+    padding: 0 1rem;
+  }
+  .topbar-dev {
+    gap: 0.55rem;
+  }
+  .topbar-right {
+    gap: 0.55rem;
+  }
+  .topbar-user-name {
+    font-size: 0.8rem;
+  }
+  .topbar-user-role {
+    font-size: 0.55rem;
+  }
+  .topbar-dev-logo {
+    height: 52px;
+    width: 52px;
+  }
+  .topbar-dev-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+  }
+  .topbar-dev-name {
+    font-size: 0.85rem;
+  }
+  .docsort-mark-chip {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+  }
+  .docsort-mark {
+    height: 34px;
+  }
+  .docsort-wordmark {
+    font-size: 1.4rem;
+  }
+  .docsort-tagline {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+  .workflow-arrow {
+    transform: rotate(90deg);
+  }
+  .dropzone {
+    padding: 1.5rem;
+    justify-content: center;
+    text-align: center;
+  }
+  .dropzone-main {
+    flex-direction: column;
+    text-align: center;
+    flex-basis: auto;
+  }
+  .dropzone-actions {
+    justify-content: center;
+  }
+}
+
+/* --------------------------------------------------------------------------- */
+/* Auth (Epic M / T3): login screen + signed-in account control.               */
+/* --------------------------------------------------------------------------- */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: var(--header-grad);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.login-brand {
+  display: flex;
+  justify-content: center;
+}
+
+.login-title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.login-sub {
+  margin: 0;
+  color: var(--muted);
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.login-field input {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.login-field input:focus-visible {
+  outline: none;
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(47, 128, 255, 0.18);
+}
+
+/* Signed-in account chip + sign-out, in the top banner. */
+.account {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #fff;
+}
+
+.account-name {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.1;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.account-role {
+  font-weight: 500;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+/* Admin user-management screen (Epic M / T5). */
+.admin-create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.admin-create .login-field {
+  color: var(--muted);
+}
+
+.admin-create select {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* The one-time credential shown once after create/reset. */
+.credential-banner {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--primary-light);
+  border-radius: var(--radius-btn);
+  background: rgba(47, 128, 255, 0.08);
+  color: var(--text);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  line-height: 1.5;
+}
+
+.credential-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  background: rgba(6, 26, 64, 0.08);
+  user-select: all;
+}
+
+/* --------------------------------------------------------------------------- */
+/* N-COMBINED-2 — completion view (N-5) + hand-off panel (N-6)                  */
+/* --------------------------------------------------------------------------- */
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  word-break: break-all;
+}
+
+.beforeafter {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 1rem 0 0.5rem;
+}
+.ba-side {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--background);
+}
+.ba-after {
+  background: rgba(47, 128, 255, 0.1);
+  border-color: var(--accent);
+}
+.ba-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.ba-big {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.1;
+}
+.ba-unit {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+}
+.ba-arrow {
+  font-size: 1.5rem;
+  color: var(--primary-light);
+}
+
+.completion-subhead {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+}
+.completion-table .num {
+  width: 6rem;
+}
+
+/* --------------------------------------------------------------------------- *
+ * Swappable results panel: Page view / Document view toggle + document table.
+ * --------------------------------------------------------------------------- */
+.results-swappable {
+  display: flex;
+  flex-direction: column;
+}
+/* The segmented toggle sits just above the results panel, in the same spot for
+   both views, so switching feels like the same surface swapping its body. */
+.results-view-toggle {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: -0.5rem;
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+.view-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.view-tab:hover {
+  color: var(--text, #0f172a);
+}
+.view-tab.is-active {
+  background: rgba(18, 72, 214, 0.08);
+  color: var(--primary);
+}
+.view-tab:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+/* Document view table — mirrors .results-table but with document-scoped columns. */
+.document-table th:nth-child(1) { width: 7rem; }   /* Doc # */
+.document-table th:nth-child(3) { width: 5rem; }   /* Pages */
+.document-table th:nth-child(6) { width: auto; }   /* Signals — reset the page-view width */
+.document-table .doc-num-cell {
+  white-space: nowrap;
+}
+.doc-row-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.3rem;
+  margin: -0.15rem -0.3rem;
+  border: none;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-btn);
+}
+.doc-row-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.doc-chevron {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.document-table .doc-row {
+  cursor: pointer;
+}
+.document-table .doc-row:hover td {
+  background: #f5f8fe;
+}
+.document-table .doc-row-open td {
+  background: #f5f8fe;
+  border-bottom-color: transparent;
+}
+/* The drop-down detail row — deliberately light: page link + status per page,
+   never the full page-wise columns. */
+.document-table .doc-detail-row > td {
+  background: var(--background);
+  padding: 0.4rem 0.9rem 0.8rem;
+}
+.doc-page-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.doc-page-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.doc-page-signals {
+  display: inline-flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.doc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.doc-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  overflow: hidden;
+}
+.doc-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--surface);
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.doc-toggle:hover {
+  background: var(--background);
+}
+.doc-title {
+  font-weight: 600;
+}
+.doc-pagecount {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.doc-detail {
+  padding: 0.5rem 0.9rem 0.9rem;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+}
+.doc-detail-block {
+  margin-top: 0.75rem;
+}
+.doc-detail-block h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.doc-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.doc-open-source {
+  margin-top: 0.75rem;
+}
+
+.audit-trail {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+.audit-action {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.panel-sub {
+  margin-top: 1.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.handoff-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 0.75rem 0;
+}
+.handoff-meta dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.handoff-meta dd {
+  margin: 0.15rem 0 0;
+  font-weight: 600;
+}
+.handoff-message {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0.25rem 0 0.75rem;
+}
+.handoff-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}

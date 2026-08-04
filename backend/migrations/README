@@ -1,0 +1,16 @@
+Database migrations (Alembic)
+
+Schema for the app-global database (users, sessions, login_attempts). The engine is
+chosen by DATABASE_URL in backend/db.py -- SQLite in dev/test, PostgreSQL in prod --
+so the same migrations run unchanged on either.
+
+  Apply       alembic upgrade head
+  Status      alembic current
+  Roll back   alembic downgrade -1
+  New change  edit the ORM models, import the module in env.py, then
+              alembic revision --autogenerate -m "<change>"
+              (revisions are auto-numbered sequentially: 0001, 0002, ...;
+              review the generated file before applying)
+
+provision.sql is the current head rendered as PostgreSQL DDL, for provisioning a
+fresh database by hand when a programmatic `alembic upgrade` is not possible.

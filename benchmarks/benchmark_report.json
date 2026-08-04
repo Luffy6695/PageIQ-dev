@@ -1,0 +1,180 @@
+{
+  "baseline": {
+    "auto_accuracy": 1.0,
+    "auto_filed_pages": 7,
+    "below_target": [
+      "Physician Statement"
+    ],
+    "confusion_matrix": {
+      "Change of Address": {
+        "Change of Address": 1
+      },
+      "Death Benefit Claim": {
+        "Death Benefit Claim": 2
+      },
+      "Disability Application": {
+        "Disability Application": 2
+      },
+      "EFT / Direct Deposit Authorization": {
+        "EFT / Direct Deposit Authorization": 2
+      },
+      "ID Proof": {
+        "ID Proof": 3
+      },
+      "Letter to Retiree": {
+        "Letter to Retiree": 3
+      },
+      "Life Insurance Beneficiary Form": {
+        "Life Insurance Beneficiary Form": 6
+      },
+      "Physician Statement": {
+        "Medical Evidence": 4
+      },
+      "QDRO": {
+        "QDRO": 6
+      },
+      "Service Retirement Application": {
+        "Service Retirement Application": 4
+      },
+      "W-4P": {
+        "W-4P": 2
+      }
+    },
+    "labelled_pages": 35,
+    "overall_accuracy": 0.8857,
+    "per_type_accuracy": {
+      "Change of Address": 1.0,
+      "Death Benefit Claim": 1.0,
+      "Disability Application": 1.0,
+      "EFT / Direct Deposit Authorization": 1.0,
+      "ID Proof": 1.0,
+      "Letter to Retiree": 1.0,
+      "Life Insurance Beneficiary Form": 1.0,
+      "Physician Statement": 0.0,
+      "QDRO": 1.0,
+      "Service Retirement Application": 1.0,
+      "W-4P": 1.0
+    },
+    "review_rate": 0.8108,
+    "targets": {
+      "Change of Address": 0.8,
+      "Death Benefit Claim": 0.8,
+      "Disability Application": 0.8,
+      "EFT / Direct Deposit Authorization": 0.8,
+      "ID Proof": 0.8,
+      "Letter to Retiree": 0.8,
+      "Life Insurance Beneficiary Form": 0.8,
+      "Physician Statement": 0.8,
+      "QDRO": 0.8,
+      "Service Retirement Application": 0.8,
+      "W-4P": 0.8
+    },
+    "total_pages": 37
+  },
+  "candidate": {
+    "auto_accuracy": 1.0,
+    "auto_filed_pages": 7,
+    "below_target": [
+      "Physician Statement"
+    ],
+    "confusion_matrix": {
+      "Change of Address": {
+        "Change of Address": 1
+      },
+      "Death Benefit Claim": {
+        "Death Benefit Claim": 2
+      },
+      "Disability Application": {
+        "Disability Application": 2
+      },
+      "EFT / Direct Deposit Authorization": {
+        "EFT / Direct Deposit Authorization": 2
+      },
+      "ID Proof": {
+        "ID Proof": 3
+      },
+      "Letter to Retiree": {
+        "Letter to Retiree": 3
+      },
+      "Life Insurance Beneficiary Form": {
+        "Life Insurance Beneficiary Form": 6
+      },
+      "Physician Statement": {
+        "Medical Evidence": 4
+      },
+      "QDRO": {
+        "QDRO": 6
+      },
+      "Service Retirement Application": {
+        "Service Retirement Application": 4
+      },
+      "W-4P": {
+        "W-4P": 2
+      }
+    },
+    "labelled_pages": 35,
+    "overall_accuracy": 0.8857,
+    "per_type_accuracy": {
+      "Change of Address": 1.0,
+      "Death Benefit Claim": 1.0,
+      "Disability Application": 1.0,
+      "EFT / Direct Deposit Authorization": 1.0,
+      "ID Proof": 1.0,
+      "Letter to Retiree": 1.0,
+      "Life Insurance Beneficiary Form": 1.0,
+      "Physician Statement": 0.0,
+      "QDRO": 1.0,
+      "Service Retirement Application": 1.0,
+      "W-4P": 1.0
+    },
+    "review_rate": 0.8108,
+    "targets": {
+      "Change of Address": 0.8,
+      "Death Benefit Claim": 0.8,
+      "Disability Application": 0.8,
+      "EFT / Direct Deposit Authorization": 0.8,
+      "ID Proof": 0.8,
+      "Letter to Retiree": 0.8,
+      "Life Insurance Beneficiary Form": 0.8,
+      "Physician Statement": 0.8,
+      "QDRO": 0.8,
+      "Service Retirement Application": 0.8,
+      "W-4P": 0.8
+    },
+    "total_pages": 37
+  },
+  "engines": {
+    "baseline": {
+      "impl": "baseline",
+      "version": "baseline@baseline-0.2"
+    },
+    "candidate": {
+      "impl": "ml",
+      "version": "ml/local-doc-classifier@baseline-0.2"
+    }
+  },
+  "fingerprint": "local-doc-classifier@baseline-0.2",
+  "ground_truth": "test.docs\\ground_truth.csv",
+  "input_dir": "test.docs",
+  "per_type_accuracy_delta": {
+    "Change of Address": 0.0,
+    "Death Benefit Claim": 0.0,
+    "Disability Application": 0.0,
+    "EFT / Direct Deposit Authorization": 0.0,
+    "ID Proof": 0.0,
+    "Letter to Retiree": 0.0,
+    "Life Insurance Beneficiary Form": 0.0,
+    "Physician Statement": 0.0,
+    "QDRO": 0.0,
+    "Service Retirement Application": 0.0,
+    "W-4P": 0.0
+  },
+  "verdict": {
+    "accuracy_delta": 0.0,
+    "auto_accuracy_delta": 0.0,
+    "baseline_overall_accuracy": 0.8857,
+    "candidate_beats_baseline": true,
+    "candidate_overall_accuracy": 0.8857,
+    "review_rate_delta": 0.0
+  }
+}

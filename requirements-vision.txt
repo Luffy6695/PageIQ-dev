@@ -1,0 +1,18 @@
+# Optional deep-vision classifier dependencies (CLASSIFIER_IMPL=vision).
+#
+# These are NOT part of the default install. The vision classifier runs on a
+# deterministic offline MOCK backend without them, so the core pipeline, CI, and
+# the --network=none container test all pass torch-free. Install these ONLY to
+# enable real Vision-Transformer (DiT/ViT) inference, AND provision a LOCAL model
+# snapshot (settings.vision.weights_path) — runtime model downloads are forbidden
+# by the offline/on-prem guarantee (G-2).
+#
+#   pip install -r requirements-vision.txt
+#
+# For CUDA builds of torch, follow the official selector at
+# https://pytorch.org/get-started/locally/ (choose the CUDA wheel index) on a
+# provisioning host with network access, then move the environment on-prem.
+
+torch>=2.2
+transformers>=4.40
+numpy>=1.24

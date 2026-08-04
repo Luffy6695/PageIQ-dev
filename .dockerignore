@@ -1,0 +1,16 @@
+# Keep the image to runtime code + config only.
+.git
+.github
+.venv*
+**/__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+frontend/node_modules
+frontend/dist
+tests
+test_data
+tmp
+output
+docs
+pageiq.egg-info

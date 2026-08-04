@@ -1,0 +1,22 @@
+# PageIQ runtime dependencies.
+# Mirrors [project].dependencies in pyproject.toml (pyproject is canonical for
+# packaging / the `pageiq` console script; this file supports a plain pip workflow).
+pypdf>=4.0           # PDF split / read (C1 Ingest)
+pdfplumber>=0.11     # text + layout extraction (C2 Extract)
+pytesseract>=0.3.10  # OCR for scanned pages (C2 Extract)
+Pillow>=10.0         # image handling for OCR
+PyYAML>=6.0          # config: taxonomy + settings
+pydantic>=2.0        # config: taxonomy schema validation (backend/taxonomy_schema.py)
+fastapi>=0.110       # backend API (review queue + pipeline)
+uvicorn[standard]>=0.29  # ASGI server for the API
+python-multipart>=0.0.9  # multipart form parsing for UploadFile (/api/ingest/upload)
+pypdfium2>=4.0       # render PDF pages to PNG thumbnails (/api/ingest preview harness)
+argon2-cffi>=23.1    # Argon2id password hashing (Epic M — Identity & Access)
+itsdangerous>=2.0    # signs the session cookie (Starlette SessionMiddleware)
+prometheus_client>=0.20  # /metrics exposition format (S-1). Pure Python, no network.
+# --- Database layer (PostgreSQL migration) — engine chosen by DATABASE_URL.
+# SQLite (built into Python) is the dev/test default; Postgres is prod-only.
+SQLAlchemy>=2.0      # Python <-> DB, engine-agnostic ORM + Core
+alembic>=1.13        # versioned schema migrations
+psycopg[binary]>=3.1 # PostgreSQL driver (binary wheel = no compiler on Windows)
+python-dotenv>=1.0   # loads a local .env (DATABASE_URL etc.); optional at runtime

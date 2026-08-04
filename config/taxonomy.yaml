@@ -1,0 +1,526 @@
+# PageIQ document taxonomy — the classification target.
+#
+# Source: docs/context/03_TAXONOMY.md. TREAT AS A HYPOTHESIS, NOT A CONFIRMED
+# INVENTORY. Must be validated against the client's real sample PDFs and their
+# existing Kofax / folder type codes (see 07_OPEN_QUESTIONS.md).
+#
+# This file is CONFIGURATION: the client may add, rename, or remove families,
+# types, keywords, and form-code patterns without code changes.
+#
+# Structure (validated by backend/taxonomy_schema.py — Pydantic):
+#   families -> types -> keywords -> form_code_patterns
+#     family            : { name, types[>=1] }
+#     type              : { name, keywords[>=1] }
+#     keyword           : { text, weight, form_code_patterns[optional] }
+#     form_code_pattern : { pattern, pattern_type: exact|partial|regex }
+# Keywords are the weak signal and form-code patterns the strong signal the
+# baseline classifier exploits (03 §3.2).
+#
+# IMPORTANT — form_code_patterns holds GENUINE, discriminative form codes ONLY
+# (e.g. "FPF 142", "FPF 185"). It is OPTIONAL and MUST NOT duplicate a keyword's
+# own text: a form code that merely echoes its keyword double-counts one piece of
+# evidence as both the keyword AND the form-code signal, inflating that type's
+# confidence (backend/taxonomy_schema.py Taxonomy.form_code_echoes flags this).
+# Most NYCFPF types have no real form code today, so they carry no
+# form_code_patterns and the scorer correctly awards zero form-code weight.
+# Real codes for the remaining types must come from Ken's redacted samples in
+# Phase 2 — DO NOT author or guess them here.
+#
+# feat2 Taxonomy Upgrade (baseline-0.2): expanded from the documented types in
+# 03_TAXONOMY.md §3.1 that the v0.1 config had not yet declared (contact update,
+# dependent/spouse info, packet cover sheet, deferred benefit correspondence,
+# final pension payment beneficiary, survivor correspondence, payment change,
+# tax address update, disability reclassification, accident/injury evidence, WTC
+# addendum, medical monitoring, employment/service history, service certification,
+# agency/cover letters, subpoena, consent form, legal rider, audit report, policy
+# manual). Additions are keyword-only — NO form codes are authored here (those
+# still await Ken's Phase-2 samples, per the note above). classifier_version was
+# bumped so page records tag which taxonomy version classified them.
+classifier_version: baseline-0.2
+families:
+- name: Member Identity & Profile
+  types:
+  - name: Change of Address
+    keywords:
+    - text: change of address
+      weight: 1.0
+    - text: new address
+      weight: 1.0
+    - text: address update
+      weight: 1.0
+  - name: Name Change
+    keywords:
+    - text: name change
+      weight: 1.0
+    - text: former name
+      weight: 1.0
+    - text: legal name
+      weight: 1.0
+  - name: ID Proof
+    keywords:
+    - text: driver license
+      weight: 1.0
+    - text: passport
+      weight: 1.0
+    - text: birth certificate
+      weight: 1.0
+    - text: identity verification
+      weight: 1.0
+    # NOTE: a bare "license" keyword was removed — it matched any "License No." line
+    # (e.g. a physician's medical-license number on a Physician Statement) and added
+    # no real coverage beyond "driver license"/"identity verification" above. Keep ID
+    # Proof keywords SPECIFIC so unrelated forms that merely mention a license don't
+    # score as identity documents.
+  - name: Contact Update
+    keywords:
+    - text: contact update
+      weight: 1.0
+    - text: phone number update
+      weight: 1.0
+    - text: email address update
+      weight: 1.0
+  - name: Dependent / Spouse Information
+    keywords:
+    - text: dependent information
+      weight: 1.0
+    - text: spouse information
+      weight: 1.0
+    - text: add dependent
+      weight: 1.0
+- name: Retirement Application & Checklist
+  types:
+  - name: Service Retirement Application
+    keywords:
+    - text: service retirement
+      weight: 1.0
+    - text: application for retirement
+      weight: 1.0
+  - name: Retirement Option Election
+    keywords:
+    - text: option election
+      weight: 1.0
+    - text: retirement option
+      weight: 1.0
+  - name: Retirement Checklist
+    keywords:
+    - text: checklist
+      weight: 1.0
+    - text: retirement packet
+      weight: 1.0
+  - name: Packet Cover Sheet
+    keywords:
+    - text: packet cover sheet
+      weight: 1.0
+    - text: retirement packet cover
+      weight: 1.0
+    - text: transmittal cover sheet
+      weight: 1.0
+- name: Vested / Deferred Benefit
+  types:
+  - name: Vested Application
+    keywords:
+    - text: vested
+      weight: 1.0
+    - text: vesting application
+      weight: 1.0
+  - name: Tier II Vesting Info
+    keywords:
+    - text: tier ii
+      weight: 1.0
+    - text: tier 2 vesting
+      weight: 1.0
+  - name: Tier III Vesting Info
+    keywords:
+    - text: tier iii
+      weight: 1.0
+    - text: tier 3 vesting
+      weight: 1.0
+  - name: Deferred Benefit Correspondence
+    keywords:
+    - text: deferred benefit
+      weight: 1.0
+    - text: deferred payability
+      weight: 1.0
+    - text: deferred retirement correspondence
+      weight: 1.0
+- name: Beneficiary & Death Benefit
+  types:
+  - name: Life Insurance Beneficiary Form
+    keywords:
+    - text: life insurance
+      weight: 1.0
+      # Genuine form code (FPF 142) — a real, independent signal, distinct from
+      # the "life insurance" keyword text. This is one of only two types with a
+      # confirmed code today; the rest await Ken's Phase-2 samples.
+      form_code_patterns:
+      - pattern: FPF 142
+        pattern_type: exact
+    - text: beneficiary
+      weight: 1.0
+    - text: designation of beneficiary
+      weight: 1.0
+  - name: VSF Beneficiary Form
+    keywords:
+    - text: vsf
+      weight: 1.0
+    - text: variable supplements
+      weight: 1.0
+    - text: beneficiary
+      weight: 1.0
+  - name: Death Benefit Claim
+    keywords:
+    - text: death benefit
+      weight: 1.0
+    - text: claim for death
+      weight: 1.0
+  - name: Death Certificate
+    keywords:
+    - text: certificate of death
+      weight: 1.0
+    - text: death certificate
+      weight: 1.0
+  - name: Final Pension Payment Beneficiary
+    keywords:
+    - text: final payment beneficiary
+      weight: 1.0
+    - text: final pension payment
+      weight: 1.0
+    - text: post-retirement beneficiary
+      weight: 1.0
+  - name: Survivor Correspondence
+    keywords:
+    - text: surviving spouse
+      weight: 1.0
+    - text: survivor benefit
+      weight: 1.0
+    - text: notice of death of retiree
+      weight: 1.0
+- name: Payment & Banking
+  types:
+  - name: EFT / Direct Deposit Authorization
+    keywords:
+    - text: direct deposit
+      weight: 1.0
+    - text: electronic funds transfer
+      weight: 1.0
+    - text: eft authorization
+      weight: 1.0
+  - name: Check Affidavit
+    keywords:
+    - text: affidavit
+      weight: 1.0
+    - text: missing check
+      weight: 1.0
+    - text: lost check
+      weight: 1.0
+  - name: Pension Payment Option
+    keywords:
+    - text: payment option
+      weight: 1.0
+    - text: pension payment
+      weight: 1.0
+  - name: Payment Change Request
+    keywords:
+    - text: payment change
+      weight: 1.0
+    - text: change of payment
+      weight: 1.0
+    - text: update payment method
+      weight: 1.0
+- name: Tax & Withholding
+  types:
+  - name: W-4P
+    keywords:
+    # "w-4p" is both the keyword and the form-code string, so it is NOT an
+    # independent signal — it stays a keyword only (no form_code_patterns) to
+    # avoid double-counting the same evidence. A distinct, verifiable code (if any)
+    # comes from Ken's Phase-2 samples.
+    - text: w-4p
+      weight: 1.0
+    - text: withholding certificate
+      weight: 1.0
+    - text: periodic pension
+      weight: 1.0
+  - name: Tax Withholding Change
+    keywords:
+    - text: withholding change
+      weight: 1.0
+    - text: tax withholding
+      weight: 1.0
+  - name: 1099-R Correspondence
+    keywords:
+    # "1099-r" is both the keyword and the form-code string — keyword only, same
+    # reasoning as W-4P above.
+    - text: 1099-r
+      weight: 1.0
+    - text: distributions from pensions
+      weight: 1.0
+  - name: Tax Address Update
+    keywords:
+    - text: tax mailing address
+      weight: 1.0
+    - text: address for tax purposes
+      weight: 1.0
+    - text: 1099 mailing address
+      weight: 1.0
+- name: Disability / Medical
+  types:
+  - name: Disability Application
+    keywords:
+    - text: disability application
+      weight: 1.0
+    - text: application for disability
+      weight: 1.0
+    # Handwritten-title variants: the scanned forms carry the full phrasing
+    # "Application for Disability Retirement" as their title band. Added so the
+    # fuzzy matcher aligns the recovered (noisy) title to a long, discriminative
+    # phrase rather than missing on the shorter stem above.
+    - text: application for disability retirement
+      weight: 1.0
+    - text: disability retirement
+      weight: 1.0
+  - name: Physician Statement
+    keywords:
+    - text: physician statement
+      weight: 1.0
+    - text: attending physician
+      weight: 1.0
+    # Handwritten-title variant: the scanned form's title band reads
+    # "Physician's Statement - Medical Evidence". Long, discriminative phrase for
+    # the fuzzy matcher to align a noisy title against.
+    - text: physician's statement medical evidence
+      weight: 1.0
+    - text: examining physician
+      weight: 1.0
+  - name: Medical Evidence
+    keywords:
+    - text: medical evidence
+      weight: 1.0
+    - text: medical records
+      weight: 1.0
+    - text: statement medical evidence
+      weight: 1.0
+  - name: Disability Reclassification
+    keywords:
+    - text: disability reclassification
+      weight: 1.0
+    - text: reclassification of disability
+      weight: 1.0
+    - text: safeguard reclassification
+      weight: 1.0
+  - name: Accident / Injury Evidence
+    keywords:
+    - text: line of duty injury
+      weight: 1.0
+    - text: accident report
+      weight: 1.0
+    - text: injury report
+      weight: 1.0
+- name: WTC Program
+  types:
+  - name: WTC Notice of Participation
+    keywords:
+    - text: world trade center
+      weight: 1.0
+      # Genuine form code (FPF 185) — distinct from the "world trade center"
+      # keyword text. The second of the two types with a confirmed code today.
+      form_code_patterns:
+      - pattern: FPF 185
+        pattern_type: exact
+    - text: notice of participation
+      weight: 1.0
+    - text: wtc
+      weight: 1.0
+  - name: WTC Disability Application
+    keywords:
+    - text: wtc disability
+      weight: 1.0
+    - text: world trade center disability
+      weight: 1.0
+  - name: Presumptive Illness Registration
+    keywords:
+    - text: presumptive
+      weight: 1.0
+    - text: qualifying condition
+      weight: 1.0
+  - name: WTC Application Addendum
+    keywords:
+    - text: wtc addendum
+      weight: 1.0
+    - text: world trade center addendum
+      weight: 1.0
+    - text: wtc application addendum
+      weight: 1.0
+  - name: Medical Monitoring Documentation
+    keywords:
+    - text: medical monitoring
+      weight: 1.0
+    - text: monitoring examination
+      weight: 1.0
+    - text: wtc health program
+      weight: 1.0
+- name: Military / Service Credit
+  types:
+  - name: Military Repayment
+    keywords:
+    - text: military
+      weight: 1.0
+    - text: military service credit
+      weight: 1.0
+    - text: repayment
+      weight: 1.0
+  - name: Service Credit Proof
+    keywords:
+    - text: service credit
+      weight: 1.0
+    - text: prior service
+      weight: 1.0
+  - name: Employment / Service History
+    keywords:
+    - text: employment history
+      weight: 1.0
+    - text: service history
+      weight: 1.0
+    - text: prior employment record
+      weight: 1.0
+  - name: Service Certification Form
+    keywords:
+    - text: certification of service
+      weight: 1.0
+    - text: service certification
+      weight: 1.0
+    - text: certify prior service
+      weight: 1.0
+- name: Correspondence & Notices
+  types:
+  - name: Letter to Retiree
+    keywords:
+    - text: dear
+      weight: 1.0
+    - text: sincerely
+      weight: 1.0
+    - text: 're:'
+      weight: 1.0
+    # Handwritten title-band variants: a scanned retiree letter often carries only a
+    # title ("Letter to/of Retiree") plus name/member-id/signature, with none of the
+    # letter-body markers above — so without these it matched nothing and fell to
+    # 'unknown'. These long, discriminative phrases let the fuzzy matcher align a noisy
+    # OCR'd title. "of" and "to" both appear in real scans (handwriting/OCR variance).
+    - text: letter to retiree
+      weight: 1.0
+    - text: letter of retiree
+      weight: 1.0
+  - name: Member Inquiry
+    keywords:
+    - text: inquiry
+      weight: 1.0
+    - text: request for information
+      weight: 1.0
+  - name: Agency Letter
+    keywords:
+    - text: interagency memorandum
+      weight: 1.0
+    - text: agency correspondence
+      weight: 1.0
+    - text: office of the actuary
+      weight: 1.0
+  - name: Cover Letter
+    keywords:
+    - text: enclosed please find
+      weight: 1.0
+    - text: please find enclosed
+      weight: 1.0
+    - text: transmittal letter
+      weight: 1.0
+- name: Legal / Compliance / Notary
+  types:
+  - name: Notarized Affidavit
+    keywords:
+    - text: sworn
+      weight: 1.0
+    - text: notary public
+      weight: 1.0
+    - text: subscribed
+      weight: 1.0
+  - name: Court Order
+    keywords:
+    - text: court order
+      weight: 1.0
+    - text: ordered and adjudged
+      weight: 1.0
+  - name: QDRO
+    keywords:
+    - text: qdro
+      weight: 1.0
+    - text: domestic relations order
+      weight: 1.0
+  - name: Power of Attorney
+    keywords:
+    - text: power of attorney
+      weight: 1.0
+    - text: attorney-in-fact
+      weight: 1.0
+  - name: Subpoena
+    keywords:
+    - text: subpoena
+      weight: 1.0
+    - text: duces tecum
+      weight: 1.0
+    - text: hereby commanded
+      weight: 1.0
+  - name: Consent Form
+    keywords:
+    - text: informed consent
+      weight: 1.0
+    - text: authorization and consent
+      weight: 1.0
+    - text: consent to release
+      weight: 1.0
+  - name: Legal Rider
+    keywords:
+    - text: legal rider
+      weight: 1.0
+    - text: rider to agreement
+      weight: 1.0
+    - text: addendum and rider
+      weight: 1.0
+- name: Operational / Governance
+  types:
+  - name: Board Meeting Material
+    keywords:
+    - text: board of trustees
+      weight: 1.0
+    - text: meeting minutes
+      weight: 1.0
+  - name: Financial Statement
+    keywords:
+    - text: financial statement
+      weight: 1.0
+    - text: balance sheet
+      weight: 1.0
+  - name: Audit Report
+    keywords:
+    - text: independent auditor
+      weight: 1.0
+    - text: auditor's report
+      weight: 1.0
+    - text: audit findings
+      weight: 1.0
+  - name: Policy Manual
+    keywords:
+    - text: policy manual
+      weight: 1.0
+    - text: procedures manual
+      weight: 1.0
+    - text: pension fund manual
+      weight: 1.0
+exception_classes:
+- blank
+- separator
+- duplicate
+- unreadable
+- mixed
+- unknown
+
+# Exception classes are first-class outputs, not failures (03 §3.4).
+# (Declared above under exception_classes.)

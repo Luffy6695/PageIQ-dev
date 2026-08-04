@@ -1,0 +1,19 @@
+# Optional handwriting-OCR dependencies (F-7, settings.extract.handwriting_ocr_engine=trocr).
+#
+# These are NOT part of the default install. Without them, handwritten pages use the
+# Tesseract multi-PSM boost, so the core pipeline, CI, and the --network=none
+# container test all work TrOCR-free. Install these ONLY to enable the TrOCR
+# handwritten-text model, AND provision a LOCAL TrOCR snapshot
+# (settings.extract.trocr_weights_path) — runtime model downloads are forbidden by
+# the offline/on-prem guarantee (G-2).
+#
+#   pip install -r requirements-handwriting.txt
+#
+# Provision the model on a networked host, e.g.:
+#   from transformers import TrOCRProcessor, VisionEncoderDecoderModel
+#   TrOCRProcessor.from_pretrained("microsoft/trocr-base-handwritten").save_pretrained("/opt/models/trocr-base-handwritten")
+#   VisionEncoderDecoderModel.from_pretrained("microsoft/trocr-base-handwritten").save_pretrained("/opt/models/trocr-base-handwritten")
+# then move /opt/models/trocr-base-handwritten on-prem and point trocr_weights_path at it.
+
+torch>=2.2
+transformers>=4.40

@@ -1,0 +1,29 @@
+DocSort engine benchmark (R-1)
+==============================
+fingerprint:  local-doc-classifier@baseline-0.2
+corpus:       test.docs
+ground truth: test.docs\ground_truth.csv
+baseline:     baseline (baseline@baseline-0.2)
+candidate:    ml (ml/local-doc-classifier@baseline-0.2)
+
+VERDICT: CANDIDATE PASSES (>= baseline)
+
+metric                          baseline   candidate       delta
+----------------------------------------------------------------
+overall accuracy                  0.8857      0.8857     +0.0000
+auto-filed accuracy               1.0000      1.0000     +0.0000
+review rate                       0.8108      0.8108     +0.0000
+labelled pages                        35          35            
+
+per-type accuracy delta (candidate - baseline):
+  Change of Address                       1.0000    1.0000   +0.0000
+  Death Benefit Claim                     1.0000    1.0000   +0.0000
+  Disability Application                  1.0000    1.0000   +0.0000
+  EFT / Direct Deposit Authorization      1.0000    1.0000   +0.0000
+  ID Proof                                1.0000    1.0000   +0.0000
+  Letter to Retiree                       1.0000    1.0000   +0.0000
+  Life Insurance Beneficiary Form         1.0000    1.0000   +0.0000
+  Physician Statement                     0.0000    0.0000   +0.0000
+  QDRO                                    1.0000    1.0000   +0.0000
+  Service Retirement Application          1.0000    1.0000   +0.0000
+  W-4P                                    1.0000    1.0000   +0.0000

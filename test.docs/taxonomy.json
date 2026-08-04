@@ -1,0 +1,14 @@
+{
+  "retirement_application": "Application for service retirement benefits",
+  "beneficiary_designation": "Designation/change of beneficiary (often notarized)",
+  "direct_deposit_eft": "Bank/EFT authorization for benefit payments",
+  "tax_withholding_w4p": "Federal tax withholding certificate (W-4P)",
+  "change_of_address": "Member address change notification",
+  "death_benefit_claim": "Claim for death benefit by survivor/estate",
+  "disability_application": "Application for disability retirement",
+  "physician_statement_medical": "Medical evidence / physician's statement",
+  "member_correspondence": "General letters and correspondence",
+  "court_order_qdro": "Domestic relations order / court order",
+  "identity_proof": "Identity documents (license, passport, birth cert)",
+  "blank_separator": "Blank or separator page (should be flagged/dropped)"
+}

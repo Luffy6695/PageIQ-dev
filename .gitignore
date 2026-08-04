@@ -1,0 +1,73 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# --- Tooling ---
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- Node / frontend ---
+node_modules/
+frontend/dist/
+.vite/
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- PageIQ runtime / data (never commit client documents) ---
+# This system tags and hands off; it does not store documents.
+# Production and sample PDFs must NOT be committed (on-prem / PII constraint).
+test_data/*.pdf
+test_data/**/*.pdf
+output/
+# Per-run pipeline output (page_records, rollups, review queue, audit.db) written
+# by `docsort-batch` / `docsort run` under runs/<run_id>/. Generated artifacts —
+# reproducible from the inputs, and they contain document content.
+runs/
+*.audit.log
+# E-3 SQLite audit log (may contain member data in production; never commit).
+audit.db
+*.audit.db
+audit.db-wal
+audit.db-shm
+review_queue.*
+
+# Temp uploads produced by the /api/ingest preview harness (backend/api/app.py).
+tmp/
+
+# App-global auth store (accounts + sessions), access-audit log (Epic M), and the
+# default SQLite database (var/pageiq.db, DATABASE_URL default). Contains password
+# hashes, session, and page data — never commit. The whole var/ tree is ignored.
+var/
+
+# --- Local environment file: DATABASE_URL (with the Postgres password), session
+# secret, CORS origins. This is a CREDENTIAL FILE — never commit it. Use
+# .env.example as the committed, value-free template instead.
+.env
+.env.*
+!.env.example
+
+# --- Local, machine-specific config overrides (e.g. TrOCR enabled with an absolute
+# weights path). The committed config/settings.yaml stays Tesseract-only so the default
+# install + offline container tests need no torch; a *.local.yaml is opt-in per machine.
+config/*.local.yaml
+
+# --- Local model weights (F-7 TrOCR etc.) — large, provisioned by hand, never committed.
+# The models/ folder holds offline snapshots (see models/README.md); only the README
+# is tracked, the weight files are not.
+models/**
+!models/
+!models/README.md

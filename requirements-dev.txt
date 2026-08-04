@@ -1,0 +1,9 @@
+# Development dependencies (testing + linting). Installs runtime deps too.
+-r requirements.txt
+pytest>=8.0
+# Pin ruff EXACTLY: an unpinned linter silently upgrades and its default rule set
+# changes between releases (0.16 expanded it and turned the lint gate red repo-wide
+# with ~296 pre-existing findings). Bump this deliberately and fix fallout in a
+# dedicated PR, never implicitly via CI. Keep in sync with pyproject.toml [dev].
+ruff==0.15.20
+httpx>=0.27   # FastAPI TestClient (API tests)

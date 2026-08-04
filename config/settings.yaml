@@ -1,0 +1,703 @@
+# DocSort runtime settings.
+#
+# Defaults follow docs/context/07_OPEN_QUESTIONS.md "Default assumptions if
+# unanswered". CONFIRM each with the client before production.
+#
+# DATABASE ENGINE — chosen by the DATABASE_URL *environment variable*, not a key
+# here. Unset (dev/test) => SQLite file (var/pageiq.db); no socket, so the
+# air-gapped offline test works. Production sets DATABASE_URL to a Postgres URL,
+# e.g. postgresql+psycopg://pageiq:PASSWORD@dbhost:5432/pageiq — the same code
+# then runs on Postgres. Schema is created/updated with `alembic upgrade head`.
+# See docs/CONFIG_REFERENCE.md (Environment variables) and docs/DEPLOYMENT_NOTES.md.
+
+classify:
+  # C3 classifier MINIMUM confidence floor (03 §3.4, 05 C3): a page whose best
+  # score is below this has no real signal and is labelled "unknown". This is a
+  # LOW bar (is there any match at all?), NOT the auto-approve gate — that is
+  # routing.confidence_threshold below. A page can clear this floor (real type)
+  # yet still route to review for being under the auto-approve threshold.
+  # Tune against real samples in Phase 1 (06_PILOT_PLAN.md).
+  min_confidence: 0.15
+
+  # G-4: baseline classifier signal weights (B-1, 03 §3.2). The weighted sum
+  # keyword*w_k + form_code*w_f + layout*w_l is the page confidence; keep them
+  # summing to 1.0 so the score stays normalized (clamped to [0,1] if not).
+  weights:
+    keyword: 0.6      # fraction of the type's keywords found in the page text
+    form_code: 0.3    # 1.0 if any of the type's form codes is present (binary)
+    layout: 0.1       # 1.0 if header/layout corroborates the type
+  # Runner-up types surfaced for review (04 §4.1: at least the top 2).
+  max_alternatives: 3
+
+  # Fuzzy keyword matching for NOISY OCR (handwritten / poor scans). When Tesseract
+  # mangles a handwritten title — e.g. "Application for Disability Retirement" comes
+  # out as "A ppicaion fos Disdoly Cplaevent" — exact keyword matching misses it and
+  # the page falls to "unknown". Each keyword phrase is matched by sliding-window
+  # similarity (difflib) so a confidently-recovered phrase still counts. Short
+  # keywords stay exact-only and the threshold is high, so mangled pages remain
+  # "unknown" -> review rather than being mis-filed.
+  #
+  # Handwritten/mixed pages ALWAYS get fuzzy matching automatically (Classify
+  # auto-engages it for noisy modalities — see BaselineClassifier._use_fuzzy_for),
+  # regardless of this flag. This flag additionally FORCES fuzzy onto PRINTED and
+  # native-text pages. Keep it OFF: on clean printed text fuzzy invents false hits
+  # (e.g. "withholding certificate"/"birth certificate" fuzzily hitting the "death
+  # certificate" keyword), which is non-deterministic across OCR engines and caused
+  # W-4P / ID-Proof pages to mis-file as Death Certificate. Printed precision needs
+  # exact matching; only noisy handwriting needs fuzzy, and it gets it either way.
+  fuzzy_keywords: false
+  # Minimum per-keyword similarity (0-1) to count as a fuzzy hit. Higher = stricter
+  # (only near-exact phrases match). 0.72 recovers moderately-noisy OCR while
+  # keeping badly-mangled pages unclassified. Tune against real pilot scans.
+  # NOTE: measured against mangled handwritten titles, LOOSENING this below 0.72
+  # HURT precision — a competing type ("Service Retirement Application") began
+  # fuzzy-stealing the disability title. 0.72 classified the same cases correctly.
+  # Keep at 0.72 and prefer adding specific long keyword phrases in taxonomy.yaml
+  # over lowering this bar.
+  fuzzy_threshold: 0.72
+
+  # R-1 — which C3 engine runs: baseline (rules), ml (ML/LLM), or vision (page
+  # image). This is the deployment's STANDING choice; the CLASSIFIER_IMPL env var
+  # overrides it for a single run, and an explicit code argument overrides both.
+  # null (the default) means unset, so "baseline" applies. Selecting "ml" also
+  # requires a stored benchmark artifact proving it beats baseline — see ml: below.
+  impl: null
+
+vision:
+  # C3 VISION classifier — used only when CLASSIFIER_IMPL=vision. Classifies a page
+  # from its RENDERED IMAGE (deep-vision, layout-based) instead of extracted text,
+  # via a Vision Transformer embedding + nearest-centroid over per-type prototypes,
+  # and a consecutive-page embedding-similarity boundary detector. Falls back to the
+  # baseline (text) classifier on any page it cannot render/embed, so it is never
+  # worse than baseline. Runs fully OFFLINE (G-2) — no runtime model downloads.
+  #
+  # Embedding backend:
+  #   auto        -> real transformer if torch + a LOCAL weights snapshot are present,
+  #                  else the deterministic mock (offline stand-in). RECOMMENDED.
+  #   transformer -> force real inference (still degrades to mock if it can't load).
+  #   mock        -> force the deterministic offline mock (no torch, no weights).
+  backend: auto
+
+  # Vision-transformer architecture id. Used ONLY to load a local snapshot from
+  # weights_path (never to download). DiT (document image transformer) is a strong
+  # default for scanned forms; a ViT (google/vit-base-patch16-224) also works.
+  model_name: microsoft/dit-base
+
+  # Local directory holding the pre-provisioned model snapshot (config.json +
+  # weights + preprocessor). Provision it on the on-prem host and point here to
+  # enable real inference; null keeps the offline mock backend. Runtime downloads
+  # are forbidden (the pipeline runs with networking disabled — see G-2).
+  weights_path: null
+
+  # Inference device: auto (CUDA if available, else CPU), cuda, or cpu.
+  device: auto
+
+  # Mock-backend / centroid vector length (the real transformer reports its own).
+  embedding_dim: 384
+
+  # Max page images embedded per forward pass (batch inference).
+  batch_size: 8
+
+  # Page render scale for the vision image (2.0 ≈ 144 dpi), like extract.ocr_render_scale.
+  render_scale: 2.0
+
+  # Cosine similarity below which consecutive pages are a document boundary
+  # (embedding-similarity boundary detector). Higher -> more (conservative) splits.
+  boundary_threshold: 0.6
+
+  # Nearest-centroid confidence floor; below it a page is "unknown" (the vision
+  # analogue of classify.min_confidence). The stricter of the two is applied.
+  min_confidence: 0.15
+
+ml:
+  # R-1 — C3 ML/LLM classifier, used only when the engine resolves to "ml"
+  # (classify.impl: ml, or CLASSIFIER_IMPL=ml). Classifies a page from its
+  # EXTRACTED TEXT using a trained model or an LLM with structured output, behind
+  # the same C3 interface as the baseline. Falls back to the rules baseline on any
+  # per-page failure, so it is never worse than baseline on availability.
+  #
+  # THE ENABLEMENT GATE: the engine refuses to start until a stored side-by-side
+  # benchmark shows it beating the baseline on a held-out labelled set. Produce it:
+  #   docsort bench --baseline baseline --candidate ml \
+  #                 --input <blobs-dir> --ground-truth <labels.csv> --output benchmarks
+  #
+  # Inference backend:
+  #   mock     -> deterministic offline stand-in (no torch, no weights, no network).
+  #               The DEFAULT: keeps CI and the --network=none check torch-free.
+  #   local    -> a pre-provisioned LOCAL model snapshot (weights_path). Needs the
+  #               'ml' extra installed. Runtime downloads are forbidden (G-2).
+  #   endpoint -> a customer-approved PRIVATE inference endpoint (endpoint_url),
+  #               which must also be listed in allowed_endpoints.
+  backend: mock
+
+  # Model identifier, recorded in each record's classifier_version provenance
+  # (ml/<model_name>@<taxonomy_version>) and used to resolve a local snapshot.
+  model_name: local-doc-classifier
+
+  # Local directory holding the model snapshot for backend: local. null -> the
+  # local backend is unavailable and every page falls back to the baseline.
+  weights_path: null
+
+  # Inference device for backend: local — auto (CUDA if present else CPU), cuda, cpu.
+  device: auto
+
+  # --- backend: endpoint only ------------------------------------------------
+  # Full URL of the private inference endpoint. It MUST also appear in
+  # allowed_endpoints or the engine refuses to start. This is the guarantee that
+  # no document content leaves the customer-approved environment (R-1).
+  endpoint_url: null
+
+  # Allowlist of permitted inference origins ("scheme://host:port" or a full URL).
+  # EMPTY MEANS NOTHING IS PERMITTED — the endpoint backend fails closed; an empty
+  # list never means "allow everything". A public (non-private) host may be listed,
+  # but is logged as a warning on every startup.
+  allowed_endpoints: []
+
+  # NAME OF THE ENVIRONMENT VARIABLE holding the endpoint's bearer token — never
+  # the token itself. Secrets are read from the environment/secret store and are
+  # never written to config, logs, metrics, or the audit trail (S-4).
+  api_key_env: null
+  # ---------------------------------------------------------------------------
+
+  # Per-page inference timeout (seconds). A timeout is a fallback event — the
+  # baseline classifies that page — never a hang and never a failed run.
+  timeout_seconds: 30.0
+
+  # Runner-up predictions surfaced per page (the ML analogue of
+  # classify.max_alternatives).
+  max_alternatives: 3
+
+  # Confidence floor; below it a page is "unknown". The stricter of this and
+  # classify.min_confidence is applied.
+  min_confidence: 0.15
+
+  # Escape hatch for the enablement gate above. false (the default) means the
+  # engine will not start unbenchmarked. true starts it anyway, logging a loud
+  # warning AND writing an audit entry — bypassing an accuracy gate is an operator
+  # decision that belongs in the permanent record.
+  allow_unbenchmarked: false
+
+  # Where the gate looks for the stored benchmark artifact written by
+  # `docsort bench`. The artifact only licenses the exact (model, taxonomy) it
+  # measured, so changing either one requires re-running the benchmark.
+  benchmark_artifact_path: benchmarks/benchmark_report.json
+
+segment:
+  # C4 Segment (docs/context/05_COMPONENTS.md C4). Groups consecutive same-type
+  # pages into one document instance.
+  #
+  # A page whose text has fewer than this many non-whitespace characters is
+  # treated as a blank/separator page and always breaks an instance (C-1). The
+  # C-2 over-splitting story reuses this same threshold — keep it here, not in
+  # code. Tune against the client's real divider/blank pages in Phase 1.
+  blank_text_threshold: 20
+
+  # C-2 conservative bias: a same-type page only CONTINUES the open instance when
+  # continuity confidence >= this. Below it -> new instance + boundary_ambiguous
+  # (split + review, never a silent merge). Default 0.5 means only genuine
+  # page-number continuity holds pages together; lower it to also merge on a
+  # repeated header. Higher review rate, zero cross-member merges (05 C4).
+  split_confidence_threshold: 0.5
+
+  # Short phrases that mark an explicit divider/separator sheet (case-insensitive)
+  # on top of blank-by-low-text detection. CONFIG, not code.
+  separator_markers:
+    - separator
+    - divider
+    - do not scan
+    - intentionally left blank
+
+  # G-4: max words for a short page to count as a separator sheet (a real document
+  # that merely mentions a marker in prose is not treated as a divider).
+  separator_max_words: 6
+
+  # G-4: grouping-confidence contributions for a same-type continuation, compared
+  # to split_confidence_threshold above. At the default 0.5 only page-number
+  # continuity merges on its own; header/form-code are weaker corroboration.
+  continuity_weights:
+    page_number: 1.0        # "X of Y" follows "X-1 of Y"
+    repeated_header: 0.4    # the header band repeats
+    shared_form_code: 0.3   # a form-code candidate is shared
+
+routing:
+  # Pages at or above this confidence auto-approve; below it -> review queue.
+  #
+  # PROVISIONAL PILOT DEFAULT (V11-M-3). Calibrated to the current BASELINE
+  # classifier's real score range, NOT to a production accuracy target. The
+  # baseline is a transparent keyword/form-code/layout rule engine (deliberately
+  # weak — accuracy is measured and improved against real pilot data), and on the
+  # shipped fixture its confident, correctly-classified pages cluster at 0.40 and
+  # above (W-4P, Change of Address, EFT, Letter to Retiree). Sensitive families,
+  # exception classes, and the Physician/Medical ambiguity are held for review by
+  # the rules below REGARDLESS of this number, so 0.40 demonstrates BOTH halves of
+  # the product (auto-file + review) at 100% auto-file accuracy on the fixture.
+  # An earlier 0.85 placeholder auto-filed NOTHING — no baseline page ever scored
+  # that high — which made the auto-file path dead on arrival (V11-M-3 root cause).
+  #
+  # The REAL, per-document-type thresholds are set WITH THE CLIENT in Phase 1
+  # against their redacted samples (06_PILOT_PLAN.md §6.3); use per_type_thresholds
+  # below to demand near-certainty on high-stakes types once those samples exist.
+  confidence_threshold: 0.40
+
+  # D-4 per-type threshold overrides: document_type -> threshold in [0.0, 1.0].
+  # Checked BEFORE the global confidence_threshold above so an Admin can tune the
+  # auto-vs-review balance per type without touching code (e.g. demand near-
+  # certainty on a death benefit form). Unlisted types use the global default.
+  # All values validated at startup; out-of-range -> SettingsConfigError.
+  # Optional — omit or leave empty to use the global threshold everywhere.
+  per_type_thresholds: {}
+    # Example:
+    # "Death Benefit Claim": 0.95
+    # "Notarized Affidavit": 0.9
+
+  # These families ALWAYS go to human review regardless of confidence
+  # (07 §default: legal/notary and death-benefit always reviewed).
+  always_review_families:
+    - "Legal / Compliance / Notary"
+    - "Beneficiary & Death Benefit"
+
+  # D-3 ALWAYS_REVIEW_TYPES: specific document_type values that always route to
+  # review regardless of confidence (matched on PageRecord.document_type,
+  # case-insensitive). Complements always_review_families (whole-family match).
+  # Empty by default because the two sensitive families above already cover the
+  # D-3 assumption set (legal / notary / death_benefit); pin an individual type
+  # here when the client wants a single type reviewed without its whole family.
+  # TBC with client (D-3 assumption: unknown/legal/notary/death_benefit/mixed —
+  # unknown & mixed are handled as exception classes below).
+  always_review_types: []
+
+  # Exception classes that always route to review.
+  always_review_exceptions:
+    - unknown
+    - mixed
+    - unreadable
+    # C-2: conservatively-split boundaries are never auto-approved; a human
+    # confirms/merges them. Segment flags these; Route (C6) acts on this reason.
+    - boundary_ambiguous
+
+  # V11-M-2 (Bug 2) — near-duplicate types the baseline classifier cannot reliably
+  # tell apart. A page predicted as either member of a pair routes to review with
+  # reason `ambiguous_type` (naming both) when the A-vs-B call can't be trusted —
+  # the existing human-in-the-loop safety net, pending the client's merge/split
+  # decision (docs/context/07_OPEN_QUESTIONS.md §7.6 D-1). This is CONFIG, not a
+  # taxonomy change: remove the pair once Ken confirms the types are distinct
+  # (and separable), or merge them in the taxonomy if he says they are one.
+  ambiguous_type_pairs:
+    - ["Physician Statement", "Medical Evidence"]
+
+  # How close (percentage points, 0-1) the other pair member must score to the top
+  # prediction to count as a near-tie competitor. Also, any pair-member prediction
+  # below its auto-approve threshold is treated as an untrustworthy A-vs-B call.
+  ambiguous_margin: 0.10
+
+pii:
+  # D-2 — Member PII extraction. OFF by default until the client confirms policy
+  # in writing (04 §PII note, 07 §defaults). Enabling PII is a DELIBERATE change.
+  #
+  # Master switch (ENABLE_PII_EXTRACTION). While false the PII extractor is a
+  # no-op and member_identifier/member_name are stripped from every export.
+  enabled: false
+
+  # Per-field flags — a field is extracted only when `enabled` AND its flag are
+  # both true, so the client can allow name but not identifier (or neither).
+  extract_member_identifier: false
+  extract_member_name: false
+
+  # Role the export layer requires before PII fields are included in output
+  # (PII_ACCESS_ROLE). A mismatch redacts PII and writes no PII-export audit event.
+  access_role: pii_reader
+
+  # Regex patterns the extractor runs (CONFIG, not code). Capturing group (1) is
+  # the value kept; the label (e.g. "SSN:") is matched but discarded. NOT
+  # case-insensitive globally, so name capitalization stays meaningful — use
+  # inline (?i:...) for a case-insensitive label. Defaults applied when omitted.
+  patterns:
+    identifier:
+      - "\\b(\\d{3}-\\d{2}-\\d{4})\\b"                                   # SSN
+      - "(?i:member|pension|tax)\\s*(?i:id|no\\.?|number|#)\\s*[:#]?\\s*([A-Z0-9-]{4,})"
+    name:
+      - "(?i:member\\s+name|name)\\s*[:#]?\\s*([A-Z][a-z]+(?:\\s+[A-Z][a-z.'-]+){1,3})"
+
+extraction:
+  # L-3 — OPTIONAL key-field extraction for SELECTED document types. OFF by default
+  # (an empty section means no extraction anywhere). For a configured, ENABLED type,
+  # the listed fields are extracted AFTER classification and surfaced — each with its
+  # OWN confidence — into the migration feed's `extracted_fields` block (F-1 export).
+  #
+  # This is NOT a general extraction system: only fields with a built-in extractor
+  # are valid (an unknown name fails startup validation). Known fields:
+  #   document_date, form_code        — reused from C2 layout signals (never PII)
+  #   member_name, member_identifier  — PII-adjacent: extracted ONLY when the `pii`
+  #                                     policy above enables them (off by default).
+  #                                     D-2's rules govern these; there is no second
+  #                                     PII pathway.
+  #
+  # Keys are document_type names (case-insensitive), matching config/taxonomy.yaml.
+  # A type not listed, or `enabled: false`, gets no extraction. Field confidence is
+  # per-field and independent of the page's classification confidence.
+  #
+  # Example (uncomment and adapt to your taxonomy's real type names):
+  # "Life Insurance Beneficiary Form":
+  #   enabled: true
+  #   fields: [document_date, form_code]
+  # "Change of Address":
+  #   enabled: false
+
+scoring:
+  # G-3 / plan #40 — the accuracy target the score report flags types against
+  # ("flag types below target for client review"). Per 06 §6.3 the REAL targets
+  # are set per document type with the client in Phase 1; this default is a
+  # placeholder so reports are actionable on the synthetic set. TBC with client.
+  accuracy_target: 0.8
+
+  # Optional per-type overrides: {document type -> target in [0.0, 1.0]}.
+  # Unlisted types use accuracy_target.
+  per_type_targets: {}
+    # Example:
+    # "Death Benefit Claim": 0.95
+
+auth:
+  # Epic M — Identity & Access (the app's front door).
+  #
+  # T1 (session layer) consumes user_db + idle_timeout_minutes. The remaining keys
+  # are declared here with sane defaults so the whole section lives in one place;
+  # the access-audit log and lockout accounting that read them arrive with a later
+  # task (they are config, not yet behavior).
+
+  # App-global SQLite store of accounts + server-side sessions. The cookie holds
+  # only a signed, opaque session id; identity/role are never trusted from the
+  # client. Override the path with the DOCSORT_USER_DB env var.
+  user_db: "var/users.db"
+
+  # Global access/account audit log (same hash-chained substrate as the per-run
+  # audit). Consumed by a later task.
+  access_audit_db: "var/access_audit.db"
+
+  # AC7 — minutes of inactivity after which a session expires. Each authenticated
+  # request refreshes the clock; logout invalidates the session immediately.
+  idle_timeout_minutes: 30
+
+  # AC6 — consecutive failed sign-ins before an account is locked, and how long the
+  # lock lasts. Declared now; enforced by a later task.
+  lockout_threshold: 5
+  lockout_minutes: 15
+
+delivery:
+  # Epic N — End-State Delivery (N-COMBINED). Turns the pipeline's records into the
+  # actual deliverable: one PDF per document, filed and manifested. CONFIG, not code.
+  #
+  # AC2 — drop blank/separator pages (those whose exception_reason is blank or
+  # separator) from the delivery package. Every drop is still RECORDED so the
+  # manifest and reconciliation can account for it — nothing disappears unaccounted
+  # for. Set false to keep separator/blank pages in the split output.
+  drop_separators: true
+
+  # AC3 — how to treat a document instance that still contains a needs_review page
+  # when packaging. "hold" keeps the whole document OUT of the final package until a
+  # human resolves it (you cannot ship half a document); "include_flagged" ships it
+  # but marks it flagged in the manifest — never silently as resolved/final.
+  needs_review_policy: "include_flagged"
+
+  # AC4 — output path CONVENTION for each document, rendered from record fields.
+  # Placeholders: {family}, {type}, {document_date}, {form_code}, {instance_id}
+  # (the record-field names document_family/document_type/document_instance_id also
+  # work). "/" defines folders. Field values are sanitized (illegal filename chars
+  # replaced) and null fields render null_field_placeholder — change the convention
+  # here, never in code. Naming collisions get a deterministic -2, -3, … suffix.
+  naming_template: "{family}/{type}/{document_date}_{form_code}_{instance_id}.pdf"
+
+  # AC4 / §0.7 — rendered in place of a null or empty template field (e.g. a missing
+  # document_date or form_code) so a path never contains the literal "None" or an
+  # empty segment that would collapse it.
+  null_field_placeholder: "NA"
+
+  # AC4 — replaces illegal filename characters (<>:"/\|?* and control chars) found
+  # in a rendered field value.
+  sanitize_replacement: "_"
+
+  # T5 — package layout. "folder" writes a folder tree of the output PDFs; "zip"
+  # writes a single package.zip of the same tree. Either way manifest.csv +
+  # manifest.jsonl (with a SHA-256 per PDF) are written beside it.
+  package_format: "folder"
+
+  # N-COMBINED-2 (N-6) — direct hand-off of the finished package to the client's
+  # ingestion process. CONFIG, not code. On-prem constraint (§0.3): the demo only
+  # enables the watched-folder connector (a local/mounted copy); network connectors
+  # ship disabled and destination-allowlisted so the demo can never deliver off-prem.
+  handoff:
+    # "watched_folder" copies the package to `destination`. "api_push" and
+    # "repository_connector" are pluggable but DISABLED for the demo (§0.3).
+    connector: "watched_folder"
+    # watched_folder target — a local/mounted on-prem path (created if absent).
+    # Must be inside allowed_destinations (AC7).
+    destination: "./tmp/handoff"
+    # Master switch. The watched-folder connector ships enabled; a network connector
+    # must be explicitly enabled AND allowlisted.
+    enabled: true
+    # AC7 — allowlist a hand-off may write to. A destination outside it is refused
+    # loudly — the demo cannot deliver off-prem.
+    allowed_destinations:
+      - "./tmp/handoff"
+    # After a successful copy: true = move (retire) the package; false = copy.
+    on_success_move: false
+    # Refuse to clobber an existing hand-off directory unless true.
+    overwrite: false
+
+output:
+  # docs/context/04 §4.3 — CSV + JSONL until the client confirms target format.
+  formats:
+    - csv
+    - jsonl
+
+paths:
+  input_dir: "test.docs"
+  output_dir: "output"
+  audit_log: "output/pageiq.audit.log"
+  # E-3 — SQLite append-only, hash-chained audit log (tamper-evident).
+  audit_db: "output/audit.db"
+  # E-2 — SQLite store of reviewer corrections (last-write-wins); exported as a
+  # labelled dataset (corrections.csv) for classifier feedback.
+  corrections_db: "output/corrections.db"
+  review_queue: "output/review_queue.jsonl"
+
+extract:
+  # C2 Extract (docs/context/05_COMPONENTS.md). Pages with a text layer are read
+  # natively; image-only pages fall back to OCR (Tesseract) and are scored.
+
+  # OCR pages scoring below this (0-1, from Tesseract word confidences) are
+  # flagged low-quality -> exception_reason "unreadable" -> human review.
+  ocr_min_quality: 0.55
+
+  # A page whose embedded text has at least this many non-whitespace characters
+  # is treated as native (text layer); fewer -> image-only -> OCR fallback.
+  native_min_chars: 10
+
+  # Optional explicit path to the Tesseract binary when it is not on PATH.
+  # Also honored via the TESSERACT_CMD env var. Leave null to rely on PATH.
+  # e.g. Windows winget user-scope: "%LOCALAPPDATA%/Programs/Tesseract-OCR/tesseract.exe"
+  tesseract_cmd: null
+
+  # G-4: page render scale for OCR rasterization (2.0 ≈ 144 dpi). Raise it to
+  # improve OCR on small/low-quality scans at the cost of speed.
+  ocr_render_scale: 2.0
+
+  # F-5 HANDWRITING support. Handwriting OCRs at much lower Tesseract confidence
+  # than printed text even when it is legible, so a DETECTED handwritten/mixed page
+  # is judged against this lower quality floor instead of ocr_min_quality above —
+  # otherwise readable handwriting is discarded as "unreadable". Printed pages are
+  # unaffected. Tune against real pilot scans.
+  ocr_min_quality_handwritten: 0.25
+  # A page is classed HANDWRITTEN when this share (0-1) of its OCR words score below
+  # the low-confidence bar, MIXED when between mixed_fraction and this, else PRINTED.
+  # Measured on real scans: printed ≈ 0.0, handwritten ≈ 0.75+ — defaults sit in the
+  # gap with wide margin. Backend: extract.detect_modality.
+  handwriting_fraction: 0.5
+  mixed_fraction: 0.25
+
+  # F-6 handwriting OCR BOOSTING. A handwritten page is OCR'd across several render
+  # scales and Tesseract page-segmentation modes (with light grayscale+autocontrast
+  # preprocessing), and the pipeline keeps whichever candidate CLASSIFIES best —
+  # different handwriting reads best at different scale/PSM combinations. Printed
+  # pages are never boosted (single pass, unchanged). Set ocr_boost_handwriting to
+  # false to disable. PSM 11/12 are Tesseract's sparse-text modes, which suit the
+  # irregular layout of handwritten forms; PSM 3 is the default auto mode.
+  ocr_boost_handwriting: true
+  ocr_boost_scales: [2.0, 2.5]
+  ocr_boost_psm_modes: [3, 11, 12]
+  ocr_boost_preprocess: true
+  # F-7 blue/black-ink binarization: red-channel threshold for the pen-on-paper rescue
+  # variant. 0 = choose the cut ADAPTIVELY per image via Otsu's method (recommended —
+  # adapts to under/over-exposed phone photos). Set 1..255 to force a fixed cut for a
+  # deployment with unusual scans.
+  ink_red_threshold: 0
+
+  # F-8 IMAGE PREPROCESSING for OCR (Pillow-only, offline, fallback-safe). Applied to
+  # boosted (handwritten/mixed/barely-read) pages ONLY; each corrected variant still
+  # competes via the classifier-backed selector, so a correction that doesn't help is
+  # never chosen (can improve, never regress). OFF by default here so the committed,
+  # printed-document path is byte-for-byte unchanged; the handwriting runtime
+  # (settings.local.yaml) turns them on.
+  #   ocr_min_resolution      upscale so the SHORTER side is >= this many px before OCR
+  #                           (0 = off). Floors resolution on physically small scans
+  #                           that rasterise too small to read. Never downscales.
+  #   ocr_correct_orientation fix 90/180/270° rotation via Tesseract OSD (needs the
+  #                           'osd' traineddata; degrades to no-op if absent).
+  #   ocr_deskew              correct small scan skew (±8°) via a projection search.
+  ocr_min_resolution: 0
+  ocr_correct_orientation: false
+  ocr_deskew: false
+
+  # F-7 handwriting OCR ENGINE. Tesseract is a printed-text engine; on cursive it
+  # destroys words the classifier needs (e.g. a title "Application For Disability"
+  # OCRs to "wear fos V alo"), so some handwritten pages cannot be classified no
+  # matter how they are preprocessed. A handwriting-trained model reads them.
+  #   tesseract / none -> no specialised recogniser (multi-PSM boost above only)
+  #   trocr            -> use a LOCAL Microsoft TrOCR handwritten model for
+  #                       handwritten/mixed pages when its weights + torch are present
+  # TrOCR is OPTIONAL (install the 'handwriting' extra) and runs fully offline from a
+  # pre-provisioned local snapshot (G-2 — never downloaded). If it is selected but
+  # unavailable, handwritten pages fall back to Tesseract automatically. Override for
+  # a single run with the HANDWRITING_OCR_ENGINE env var.
+  handwriting_ocr_engine: trocr
+  # Local directory holding the TrOCR snapshot (processor + weights), e.g.
+  # /opt/models/trocr-base-handwritten. Required when handwriting_ocr_engine: trocr.
+  trocr_weights_path: models/trocr-base-handwritten
+  # TrOCR inference device: auto (CUDA if available, else CPU), cuda, or cpu.
+  trocr_device: auto
+  # TrOCR is a SINGLE-LINE recogniser with no text detector — fed a whole page it
+  # hallucinates. So it uses Tesseract to detect line bounding boxes, then reads each
+  # cropped line. trocr_detect_psm is the Tesseract page-segmentation mode used for
+  # that DETECTION step (11 = sparse text, best at finding scattered handwritten
+  # lines). trocr_max_lines caps per-page TrOCR passes so a noisy detection cannot
+  # explode runtime.
+  trocr_detect_psm: 11
+  trocr_max_lines: 40
+
+  # Layout-signal patterns (regex, case-insensitive) — CONFIG, not code.
+  # Tune against the client's real forms without touching Python.
+  patterns:
+    form_code:
+      - "FPF\\s?\\d{2,4}"
+      - "W-?4P"
+      - "1099-?R"
+    revision:
+      - "rev\\.?\\s?\\d{1,2}/\\d{2,4}"   # e.g. "Rev 5/21", "Rev. 9/22"
+      - "revision\\s?\\d+"
+    signature:
+      - "signature"
+      - "sign here"
+      - "/s/"
+    notary:
+      - "notary public"
+      - "sworn (?:to|before)"
+      - "subscribed"
+    page_x_of_y:
+      - "page\\s+(\\d+)\\s+of\\s+(\\d+)"
+    # D-1: document-date candidates. Matches are parsed into a real calendar date
+    # for PageRecord.document_date; a match that does not parse (or is out of the
+    # 1900-2100 window) is skipped. Kept specific (a full 4-digit year is required)
+    # so a form/revision code like "Rev 5/21" is never read as a date. CONFIG, not
+    # code — tune to the client's real date formats without touching Python.
+    document_date:
+      - "\\b(\\d{4})-(\\d{2})-(\\d{2})\\b"                                   # ISO 2024-03-09
+      - "\\b(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})\\b"                         # US 03/09/2024
+      - "\\b([A-Za-z]{3,9})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})\\b"  # March 9, 2024
+
+duplicates:
+  # O-6 — cross-wave duplicate detection, so the destination repository never
+  # receives the same document twice.
+  #
+  # Archives are re-scanned, re-delivered and overlapping by nature: the same pension
+  # file arrives in wave 1 from a shared drive and again in wave 5 from SharePoint.
+  # Every page gets a content fingerprint recorded in a durable, cross-wave store; a
+  # page whose content was already seen is flagged `exception_reason: duplicate`,
+  # linked to the prior instance, held for a human, and withheld from the delivery
+  # package until a reviewer clears it.
+  #
+  # Fully off-switchable: `enabled: false` computes, records and looks up nothing,
+  # and the pipeline behaves exactly as it did before this feature existed.
+  enabled: true
+
+  # Also catch NEAR-duplicates. A re-scan of the same physical page is a different
+  # byte stream in every pixel — and different OCR noise — but the same document, so
+  # exact hashing alone misses it entirely. Set false for exact matching only.
+  near_enabled: true
+
+  # Minimum fingerprint agreement (0..1) for a near-duplicate match.
+  #
+  # CALIBRATED BY MEASUREMENT, not intuition (see backend/duplicates.py for the full
+  # table). On a ~130-token form page: a re-scan with one mangled word scores ~0.94
+  # (p05 0.89); two members' copies of the SAME form template reach 0.875. Those
+  # bands overlap, so no threshold both catches every re-scan and never confuses two
+  # members' paperwork.
+  #
+  # 0.88 is the lowest value with ZERO false positives in that test, and precision is
+  # the right side to err on: a MISSED near-duplicate is cheap (the page files
+  # normally, and a byte-identical redelivery is still caught exactly), whereas a
+  # FALSE positive holds a genuine document for review as a duplicate of an unrelated
+  # one — which wastes reviewer time and teaches reviewers to distrust the flag.
+  #
+  # Lower toward 0.84 to catch heavily-degraded scans, accepting same-template false
+  # positives. Raise toward 1.0 to approach exact-matching-only behaviour.
+  near_threshold: 0.88
+
+  # Matching scope. "global" (the default) compares against every page ever
+  # fingerprinted, across all waves — the cross-wave guarantee this story exists for.
+  # "wave" restricts matching to the current wave, for a deployment that treats each
+  # wave as an independent delivery with no cross-wave obligation.
+  scope: "global"
+
+  # What happens to a detected duplicate. "review" (default) holds it for a human,
+  # who can clear a false positive with the `not_a_duplicate` correction action.
+  # "exclude" withholds it from the package without review.
+  #
+  # Either way the page is recorded, linked to its prior instance, and accounted for
+  # in the reconciliation report's `duplicate` bucket — a duplicate is never silently
+  # discarded, because "we withheld it" must stay provable.
+  on_duplicate: "review"
+
+retention:
+  # S-5 — storage governance. Per-artifact-class retention windows for the
+  # `pageiq retention run [--dry-run]` job. Each class is independent.
+  #
+  # FAIL-CLOSED: a class is deleted ONLY when `enabled: true`. The default is
+  # false, so a class omitted from this section (or the whole section left out)
+  # is kept indefinitely — config can never cause deletion by accident.
+  #
+  # Manifests (manifest.csv/.jsonl, reconciliation.json) and the audit trail
+  # (audit.db, audit.csv, access_audit.db, pageiq.audit.log) are NEVER deletable.
+  # That exclusion is a hard-coded guard in backend/retention.py, not a value
+  # here — no setting in this file can reach them.
+  run_artifacts:
+    enabled: false
+    retention_days: 90
+  thumbnails:
+    enabled: false
+    retention_days: 30
+  packages:
+    enabled: false
+    retention_days: 180
+
+observability:
+  # S-1 — Enterprise Operations: how the product reports on itself.
+  #
+  # The endpoints need no config (GET /health, GET /metrics). What is configured
+  # here is LOG OUTPUT — everything the client's log aggregator will ingest.
+  #
+  # This is operational logging, NOT the audit trail. Audit records (audit.db,
+  # access_audit.db) are permanent, hash-chained compliance evidence governed by
+  # the retention rules above; these logs are throwaway diagnostics and may roll
+  # over freely.
+
+  # "json" = one JSON object per line, parsed field-wise by an aggregator with no
+  # regex (the deployment default). "text" = human-readable console for local
+  # development. Redaction applies identically to both — the format is a display
+  # choice, never a change in what is safe to emit.
+  log_format: "json"
+
+  # Root log level. The PAGEIQ_LOG_LEVEL env var overrides this, so an operator
+  # can raise verbosity during an incident without editing (and redeploying) config.
+  log_level: "INFO"
+
+  # Serve GET /metrics (Prometheus text exposition: throughput, queue depth,
+  # error rate, worker status). Disable only where a metrics endpoint is
+  # prohibited by policy; /health is unaffected either way.
+  metrics_enabled: true
+
+  # Hard ceiling on any single logged string, in characters. This is the backstop
+  # against unstructured document text reaching a log: no regex can match all
+  # page content, but a page of text cannot fit in 200 characters. Operational
+  # values (ids, statuses, error classes, durations) sit far below the cap.
+  # Longer values are truncated with an explicit marker, so a truncated line is
+  # never mistaken for a complete one.
+  max_field_chars: 200
+
+  # ADDITIONAL redaction regexes, layered on top of the built-in SSN /
+  # member-id / name / email / phone patterns. Use for site-specific identifiers
+  # (e.g. a claim-number format unique to this fund).
+  #
+  # There is deliberately NO setting that disables redaction. "No document
+  # content or PII in logs" is a constraint, not a preference — it cannot be
+  # switched off from a config file. Bad regexes fail fast at startup.
+  redact_patterns: []
+
