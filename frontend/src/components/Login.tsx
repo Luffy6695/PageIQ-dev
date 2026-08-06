@@ -2,20 +2,12 @@ import { useState } from 'react'
 
 import { login } from '../api'
 import type { AuthUser } from '../types'
-import Brand from './Brand'
 import DocSortLogo from './DocSortLogo'
 
 interface Props {
-  /** Called with the authenticated user once sign-in succeeds. */
   onAuthenticated: (user: AuthUser) => void
 }
 
-/**
- * The application's front door (Epic M / T3). Until a session exists this is the
- * ONLY screen reachable; a successful sign-in hands the authenticated user up to
- * `App`, which then renders the workbench. A failed sign-in shows the backend's
- * message (a single 401 for a bad username or password — no account enumeration).
- */
 export default function Login({ onAuthenticated }: Props) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -37,48 +29,37 @@ export default function Login({ onAuthenticated }: Props) {
 
   return (
     <div className="login-page">
-      <form className="login-card panel" onSubmit={handleSubmit} aria-label="Sign in">
-        <div className="login-brand">
-          <DocSortLogo />
+      <section className="login-showcase" aria-label="DocSort introduction">
+        <div className="login-showcase-brand"><DocSortLogo /></div>
+        <div className="login-showcase-copy">
+          <h1>AI-powered document<br />classification that<br />works for you.</h1>
+          <ul>
+            <li><i className="bi bi-cpu" aria-hidden="true" /><span><strong>Intelligent Classification</strong>AI models that understand your documents and extract what matters.</span></li>
+            <li><i className="bi bi-diagram-3" aria-hidden="true" /><span><strong>Smart Routing</strong>Automatically route to the right teams, systems, and workflows.</span></li>
+            <li><i className="bi bi-shield-check" aria-hidden="true" /><span><strong>Enterprise Ready</strong>Secure, scalable, and built to meet your compliance needs.</span></li>
+          </ul>
         </div>
-        <h1 className="login-title">
-          <Brand prefix="Sign in to " className="brand--on-light" />
-        </h1>
-        <p className="login-sub">Enter your account credentials to continue.</p>
-
-        <label className="login-field">
-          <span>Username</span>
-          <input
-            name="username"
-            autoComplete="username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-            autoFocus
-          />
-        </label>
-        <label className="login-field">
-          <span>Password</span>
-          <input
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
-
-        {error && (
-          <p className="notice" role="alert">
-            {error}
-          </p>
-        )}
-
-        <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>
-          {busy ? 'Signing in…' : 'Sign in'}
-        </button>
-      </form>
+        <div className="login-illustration" aria-hidden="true">
+          <div className="document-card"><i className="bi bi-file-earmark-image" /><span>PDF</span><b /><b /><b /></div>
+          <div className="document-tag tag-invoice"><i className="bi bi-file-earmark-text" /> Invoice</div>
+          <div className="document-tag tag-contract"><i className="bi bi-pencil-square" /> Contract</div>
+          <div className="document-tag tag-receipt"><i className="bi bi-file-earmark-text" /> Receipt</div>
+          <div className="document-platform" />
+        </div>
+      </section>
+      <div className="login-form-area">
+        <form className="login-card panel" onSubmit={handleSubmit} aria-label="Sign in">
+          <h1 className="login-title">Welcome back</h1>
+          <p className="login-sub">Sign in to continue to <strong>DocSort</strong>.</p>
+          <label className="login-field"><span>Email</span><div className="login-input"><i className="bi bi-envelope" /><input name="username" placeholder="you@company.com" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus /></div></label>
+          <label className="login-field"><span>Password <em>Forgot password?</em></span><div className="login-input"><i className="bi bi-lock" /><input name="password" type="password" placeholder="••••••••••" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /><i className="bi bi-eye" /></div></label>
+          {error && <p className="notice" role="alert">{error}</p>}
+          <button type="submit" className="btn btn-primary btn-lg login-submit" disabled={busy}>{busy ? 'Signing in...' : 'Sign in'}</button>
+          <div className="login-divider">or</div>
+          <button type="button" className="login-sso" disabled><i className="bi bi-shield-check" /> Sign in with SSO</button>
+        </form>
+        <p className="login-support"><i className="bi bi-headset" /> Need help? <span>Contact support</span></p>
+      </div>
     </div>
   )
 }

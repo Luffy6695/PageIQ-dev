@@ -13,6 +13,7 @@ interface NavItem {
   id: string
   label: string
   available: boolean
+  icon: string
 }
 
 /**
@@ -23,12 +24,12 @@ interface NavItem {
  */
 export default function SectionNav({ hasUpload, hasPipeline, hasReview = false }: Props) {
   const items: NavItem[] = [
-    { id: 'top', label: 'Home', available: true },
-    { id: 'preview', label: 'Preview', available: hasUpload },
-    { id: 'workbench', label: 'Review', available: hasReview },
-    { id: 'results', label: 'Results', available: hasPipeline },
-    { id: 'completion', label: 'Dashboard', available: hasPipeline },
-    { id: 'outputs', label: 'Outputs', available: hasPipeline },
+    { id: 'top', label: 'Overview', available: true, icon: 'bi-grid' },
+    { id: 'preview', label: 'Preview', available: hasUpload, icon: 'bi-folder2' },
+    { id: 'workbench', label: 'Review', available: hasReview, icon: 'bi-list-check' },
+    { id: 'results', label: 'Results', available: hasPipeline, icon: 'bi-file-earmark-text' },
+    { id: 'completion', label: 'Dashboard', available: hasPipeline, icon: 'bi-box-seam' },
+    { id: 'outputs', label: 'Outputs', available: hasPipeline, icon: 'bi-box-seam' },
   ]
 
   // Scroll-spy: which section is currently in view, so its nav pill is shaded.
@@ -77,6 +78,7 @@ export default function SectionNav({ hasUpload, hasPipeline, hasReview = false }
                 href={`#${item.id}`}
                 aria-current={item.id === activeId ? 'true' : undefined}
               >
+                <i className={`bi ${item.icon}`} aria-hidden="true" />
                 {item.label}
               </a>
             ) : (
@@ -85,12 +87,18 @@ export default function SectionNav({ hasUpload, hasPipeline, hasReview = false }
                 aria-disabled="true"
                 title="Available after you upload a document and run the pipeline"
               >
+                <i className={`bi ${item.icon}`} aria-hidden="true" />
                 {item.label}
               </span>
             )}
           </li>
         ))}
       </ul>
+      <div className="sidebar-secondary" aria-label="Secondary navigation">
+        <span><i className="bi bi-bar-chart" aria-hidden="true" /> Reports</span>
+        <span><i className="bi bi-clipboard-check" aria-hidden="true" /> Audit Log</span>
+        <span><i className="bi bi-gear" aria-hidden="true" /> Administration</span>
+      </div>
     </nav>
   )
 }

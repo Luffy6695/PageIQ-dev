@@ -559,6 +559,34 @@ export default function ReviewWorkbench({
 
       {current ? (
         <div className="workbench-split" aria-busy={busy}>
+          <aside className="review-queue-panel" aria-label="Review queue">
+            <div className="review-queue-head">
+              <strong>Review Queue</strong>
+              <span>{pending.length}</span>
+            </div>
+            <p className="review-queue-progress">{reviewedCount} of {total} flagged pages resolved</p>
+            <div className="review-queue-list">
+              {orderedPages.map((page) => {
+                const id = pageIdOf(page)
+                const active = id === currentId
+                const status = page.review_status === 'needs_review' ? 'In Review' : decidedLabel(page.review_status)
+                return (
+                  <button
+                    type="button"
+                    key={id}
+                    className={`review-queue-item${active ? ' is-active' : ''}`}
+                    onClick={() => goToPage(page)}
+                    disabled={busy}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <i className="bi bi-file-earmark-text" aria-hidden="true" />
+                    <span><strong>{page.source_file_name}</strong><small>Page {page.source_page_number}</small></span>
+                    <em>{status}</em>
+                  </button>
+                )
+              })}
+            </div>
+          </aside>
           {/* Left: the source page image the reviewer validates against (AC1). */}
           <div className="workbench-image">
             <div className="workbench-image-head">

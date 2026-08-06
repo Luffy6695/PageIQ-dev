@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import type { UploadResponse } from '../api'
 import { canUpload, useAuth } from '../auth'
@@ -33,8 +33,25 @@ export default function Home({ onOpenAdmin }: Props) {
   const [hasPipeline, setHasPipeline] = useState(false)
   const [hasReview, setHasReview] = useState(false)
   const [error, setError] = useState('')
+  const [accountOpen, setAccountOpen] = useState(false)
+  const accountRef = useRef<HTMLDivElement>(null)
   const { user, signOut } = useAuth()
   const uploadAllowed = canUpload(user)
+
+  useEffect(() => {
+    function closeMenu(event: MouseEvent) {
+      if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false)
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setAccountOpen(false)
+    }
+    document.addEventListener('mousedown', closeMenu)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('mousedown', closeMenu)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [])
 
   return (
     <div className="page">
@@ -42,26 +59,20 @@ export default function Home({ onOpenAdmin }: Props) {
         <a className="topbar-brand" href="/" aria-label="DocSort — Intelligent Document Classification & Routing">
           <DocSortLogo />
         </a>
-        <div className="topbar-dev">
-          <img
-            className="topbar-dev-logo"
-            src="/brand/dwpglobal-logo.png"
-            alt="DWP Global Corp"
-          />
+        <div className="topbar-actions">
+          <span className="environment-status"><span aria-hidden="true" /> Production</span>
           {user && (
-            <div className="account" aria-label="Signed-in account">
-              <span className="account-name">
-                {user.username}
-                <span className="account-role">{user.role}</span>
-              </span>
-              {onOpenAdmin && (
-                <button type="button" className="btn btn-small" onClick={onOpenAdmin}>
-                  <i className="bi bi-people" aria-hidden="true" /> Admin
-                </button>
-              )}
-              <button type="button" className="btn btn-small" onClick={signOut}>
-                <i className="bi bi-box-arrow-right" aria-hidden="true" /> Sign out
+            <div className="account-menu" ref={accountRef}>
+              <button type="button" className="account-trigger" aria-label={`Account menu for ${user.username}`} aria-expanded={accountOpen} aria-haspopup="menu" onClick={() => setAccountOpen((open) => !open)}>
+                <span className="account-avatar" aria-hidden="true">{user.username.slice(0, 1).toUpperCase()}</span>
+                <span className="account-name">{user.username}<span className="account-role">{user.role}</span></span>
+                <i className="bi bi-chevron-down" aria-hidden="true" />
               </button>
+              {accountOpen && <div className="account-dropdown" role="menu">
+                <div className="account-dropdown-heading">Signed in as <strong>{user.username}</strong></div>
+                {onOpenAdmin && <button type="button" role="menuitem" onClick={() => { setAccountOpen(false); onOpenAdmin() }}><i className="bi bi-people" aria-hidden="true" /> Administration</button>}
+                <button type="button" role="menuitem" className="account-signout" onClick={signOut}><i className="bi bi-box-arrow-right" aria-hidden="true" /> Sign out</button>
+              </div>}
             </div>
           )}
         </div>

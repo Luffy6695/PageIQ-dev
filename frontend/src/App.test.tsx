@@ -37,9 +37,10 @@ describe('App auth gate (Epic M / T3)', () => {
   it('renders the workbench with the account + sign-out once authenticated', async () => {
     vi.mocked(getMe).mockResolvedValue(user('operator'))
     render(<App />)
-    // Account chip + sign-out appear; an Operator can use the upload control.
+    // The protected sign-out action is available through the account dropdown.
     expect(await screen.findByText('operator-user')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /sign out/i })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /account menu for operator-user/i }))
+    expect(screen.getByRole('menuitem', { name: /sign out/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /choose file/i })).toBeEnabled()
   })
 
@@ -71,7 +72,8 @@ describe('Admin user-management access (Epic M / T5)', () => {
     vi.mocked(getMe).mockResolvedValue(user('admin'))
     render(<App />)
 
-    const adminButton = await screen.findByRole('button', { name: /^admin$/i })
+    await userEvent.click(await screen.findByRole('button', { name: /account menu for admin-user/i }))
+    const adminButton = await screen.findByRole('menuitem', { name: /administration/i })
     await userEvent.click(adminButton)
     expect(await screen.findByText(/user management/i)).toBeInTheDocument()
   })
